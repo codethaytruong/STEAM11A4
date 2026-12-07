@@ -49,10 +49,21 @@
       margin: 0 auto;
       border-radius: 14px;
     }
+    body.tv-mode {
+      padding: 8px;
+      background: #064e3b;
+    }
     body.tv-mode .tv-container {
       max-width: 100% !important;
-      padding-left: 2rem;
-      padding-right: 2rem;
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+    body.tv-mode #mainHomeView,
+    body.tv-mode #groupHomeView {
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55);
+      background: #fdfaf5;
     }
     body:not(.admin-mode) .admin-only {
       display: none !important;
@@ -135,8 +146,9 @@
         <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] drop-shadow-lg">
           FESTIVAL HOA ĐÀ LẠT<br /><span class="text-amber-300">LẦN THỨ XI</span>
         </h1>
-        <p class="text-base sm:text-2xl font-extrabold text-rose-200">
-          Ứng Dụng 4 Phép Biến Hình · “Bản Giao Hòa Của Sắc Hoa Và Âm Nhạc”
+        <p class="text-base sm:text-2xl font-extrabold text-rose-200 leading-relaxed">
+          Ứng Dụng 4 Phép Biến Hình<br />
+          <span class="text-amber-100">“Bản Giao Hòa Của Sắc Hoa Và Âm Nhạc”</span>
         </p>
       </div>
 
@@ -207,7 +219,7 @@
         <button id="btnShowCurtainAgain" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition" title="Quay lại màn hình chờ Mở Màn">🎭 Mở Màn</button>
         <button id="btnExitAdmin" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-extrabold transition" title="Ẩn toàn bộ nút quản trị">🔒 Ẩn Admin</button>
         <button id="btnFullTv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
-          <span id="lblFullTv">🖥️ Full TV</span>
+          <span id="lblFullTv">🖥️ Full viền nhỏ</span>
         </button>
       </div>
     </div>
@@ -847,7 +859,7 @@
           <input id="introVideoInput" type="file" accept="video/*" class="hidden" />
         </label>
         <button id="btnIntroFullTv" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
-          🖥️ Full TV
+          🖥️ Full viền nhỏ
         </button>
       </div>
     </div>
@@ -925,7 +937,7 @@
           ⚙️ Chèn 6 Hình STEAM (Admin)
         </button>
         <button id="btnSteamFlowerFs" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
-          🖥️ Full TV
+          🖥️ Full viền nhỏ
         </button>
       </div>
     </div>
@@ -966,19 +978,23 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN STEAM BRANCH IMAGE VIEWER (100% FULLSCREEN + 1 BACK BUTTON) -->
-  <div id="steamImgViewer" class="fixed inset-0 z-[60] hidden bg-black flex-col items-center justify-center">
-    <button id="btnBackToFlower" type="button"
-      class="fixed top-4 left-4 z-[65] px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-amber-400 text-white hover:text-slate-950 border border-white/30 text-xs sm:text-sm font-black backdrop-blur-md shadow-xl transition">
-      ← Quay về bông hoa STEAM
-    </button>
-    <img id="steamFullImgEl" src="" alt="Hình ý nghĩa STEAM" class="hidden w-screen h-screen object-contain bg-black" />
-    <!-- Fallback rich card if teacher hasn't attached custom image yet -->
-    <div id="steamFallbackCard" class="hidden max-w-xl w-full mx-4 rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 border-2 border-amber-400 p-8 text-center text-white space-y-4 shadow-2xl">
-      <div id="steamFbBadge" class="w-20 h-20 mx-auto rounded-3xl bg-amber-400 text-slate-950 font-black text-4xl flex items-center justify-center shadow-lg">S</div>
-      <h3 id="steamFbTitle" class="text-2xl sm:text-3xl font-black text-amber-300"></h3>
-      <p id="steamFbDesc" class="text-sm sm:text-base text-emerald-100 leading-relaxed"></p>
-      <p class="text-xs text-slate-400 pt-2 border-t border-white/15">Thầy bật chế độ Admin (bấm 5 lần chữ STEAM) rồi chọn <strong>⚙️ Chèn 6 Hình STEAM</strong> để gắn hình riêng cho nhánh này.</p>
+  <!-- NEAR-FULLSCREEN ("FULL GIẢ") STEAM BRANCH IMAGE VIEWER WITH SLIM FRAME -->
+  <div id="steamImgViewer" class="fixed inset-0 z-[60] hidden flex-col bg-slate-950/95 p-2.5 sm:p-3.5 gap-2">
+    <div class="shrink-0 flex items-center justify-between">
+      <button id="btnBackToFlower" type="button"
+        class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+        ← Quay về bông hoa STEAM
+      </button>
+    </div>
+    <div class="flex-1 min-h-0 rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl flex items-center justify-center p-2">
+      <img id="steamFullImgEl" src="" alt="Hình ý nghĩa STEAM" class="hidden w-full h-full object-contain bg-black" />
+      <!-- Fallback rich card if teacher hasn't attached custom image yet -->
+      <div id="steamFallbackCard" class="hidden max-w-xl w-full mx-4 rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 border-2 border-amber-400 p-8 text-center text-white space-y-4 shadow-2xl">
+        <div id="steamFbBadge" class="w-20 h-20 mx-auto rounded-3xl bg-amber-400 text-slate-950 font-black text-4xl flex items-center justify-center shadow-lg">S</div>
+        <h3 id="steamFbTitle" class="text-2xl sm:text-3xl font-black text-amber-300"></h3>
+        <p id="steamFbDesc" class="text-sm sm:text-base text-emerald-100 leading-relaxed"></p>
+        <p class="text-xs text-slate-400 pt-2 border-t border-white/15">Thầy bật chế độ Admin (bấm 5 lần chữ STEAM) rồi chọn <strong>⚙️ Chèn 6 Hình STEAM</strong> để gắn hình riêng cho nhánh này.</p>
+      </div>
     </div>
   </div>
 
@@ -2374,14 +2390,7 @@
     });
 
     document.getElementById("btnLocalSlideFs").addEventListener("click", () => {
-      const m = document.getElementById("localSlideModal");
-      if (!document.fullscreenElement) {
-        const req = m.requestFullscreen || m.webkitRequestFullscreen;
-        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-      } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { exit.call(document); } catch (e) {} }
-      }
+      document.getElementById("localSlideModal").classList.toggle("p-2");
     });
 
     // ==================== SECRET 5-TAP "STEAM" ADMIN MODE ====================
@@ -2646,14 +2655,17 @@
       if (e.dataTransfer.files && e.dataTransfer.files[0]) loadIntroVideoFile(e.dataTransfer.files[0]);
     });
 
+    let introFakeFull = false;
     document.getElementById("btnIntroFullTv").addEventListener("click", () => {
+      introFakeFull = !introFakeFull;
       const m = document.getElementById("introStageModal");
-      if (!document.fullscreenElement) {
-        const req = m.requestFullscreen || m.webkitRequestFullscreen;
-        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      const btn = document.getElementById("btnIntroFullTv");
+      if (introFakeFull) {
+        m.classList.add("p-2", "sm:p-3");
+        btn.textContent = "Thu gọn viền";
       } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { exit.call(document); } catch (e) {} }
+        m.classList.remove("p-2", "sm:p-3");
+        btn.textContent = "🖥️ Full viền nhỏ";
       }
     });
 
@@ -2782,15 +2794,22 @@
     document.getElementById("btnSteamCenter").addEventListener("click", () => openSteamBranchViewer("STEAM"));
     document.getElementById("btnCloseSteamFlower").addEventListener("click", closeSteamFlowerModal);
     document.getElementById("btnBackToFlower").addEventListener("click", closeSteamImgViewer);
+    let steamFakeFull = false;
     document.getElementById("btnSteamFlowerFs").addEventListener("click", () => {
+      steamFakeFull = !steamFakeFull;
       const m = document.getElementById("steamFlowerModal");
-      if (!document.fullscreenElement) {
-        const req = m.requestFullscreen || m.webkitRequestFullscreen;
-        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      const btn = document.getElementById("btnSteamFlowerFs");
+      if (steamFakeFull) {
+        m.classList.add("p-2", "sm:p-3", "bg-slate-950");
+        m.style.boxShadow = "inset 0 0 0 2px rgba(251,191,36,0.45)";
+        btn.textContent = "Thu gọn viền";
       } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { exit.call(document); } catch (e) {} }
+        m.classList.remove("p-2", "sm:p-3", "bg-slate-950");
+        m.style.boxShadow = "";
+        btn.textContent = "🖥️ Full viền nhỏ";
       }
+      renderSteamPetals();
+      document.getElementById("steamOrbitArena").classList.add("flower-bloomed");
     });
 
     window.addEventListener("resize", () => {
@@ -2957,26 +2976,13 @@
       window.open(kpiBlobUrlCache, "_blank", "noopener,noreferrer");
     });
 
-    // Fullscreen TV
+    // Full giả (Fake Fullscreen with slim frame across the entire HTML — zero browser fullscreen lock!)
     document.getElementById("btnFullTv").addEventListener("click", () => {
-      const entering = !document.fullscreenElement;
-      if (entering) {
-        const docEl = document.documentElement;
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-        if (req) { try { const p = req.call(docEl); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-        document.body.classList.add("tv-mode");
-        document.getElementById("lblFullTv").textContent = "Thoát TV";
-      } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { exit.call(document); } catch (e) {} }
-        document.body.classList.remove("tv-mode");
-        document.getElementById("lblFullTv").textContent = "🖥️ Full TV";
-      }
-    });
-    document.addEventListener("fullscreenchange", () => {
-      const fs = Boolean(document.fullscreenElement);
-      document.body.classList.toggle("tv-mode", fs);
-      document.getElementById("lblFullTv").textContent = fs ? "Thoát TV" : "🖥️ Full TV";
+      const entering = !document.body.classList.contains("tv-mode");
+      document.body.classList.toggle("tv-mode", entering);
+      document.getElementById("lblFullTv").textContent = entering ? "Thu gọn" : "🖥️ Full viền nhỏ";
+      const curBtn = document.getElementById("btnCurtainFullTv");
+      if (curBtn) curBtn.textContent = entering ? "Thu gọn" : "🖥️ Full viền nhỏ";
     });
   </script>
 </body>
