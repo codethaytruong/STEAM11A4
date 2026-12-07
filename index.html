@@ -802,13 +802,17 @@
     </div>
   </div>
 
-  <!-- CINEMA FULL-SCREEN VIDEO OVERLAY (100% FULLSCREEN + ONLY 1 FLOATING BACK BUTTON) -->
-  <div id="cinemaVideoModal" class="fixed inset-0 z-50 hidden bg-black">
-    <video id="cinemaVideoEl" controls autoplay class="w-screen h-screen object-contain bg-black"></video>
-    <button id="btnExitCinemaVideo" type="button"
-      class="fixed top-4 left-4 z-[9999] px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-rose-600 text-white border border-white/30 text-xs sm:text-sm font-black backdrop-blur-md opacity-65 hover:opacity-100 transition shadow-xl cursor-pointer">
-      ← Quay lại
-    </button>
+  <!-- CINEMA NEAR-FULLSCREEN VIDEO OVERLAY (SLIM FRAME + INSTANT 1-CLICK BACK BUTTON, NO FULLSCREEN LOCK) -->
+  <div id="cinemaVideoModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 p-2.5 sm:p-3.5 gap-2">
+    <div class="shrink-0 flex items-center justify-between">
+      <button id="btnExitCinemaVideo" type="button"
+        class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+        ← Quay lại Trang Chủ
+      </button>
+    </div>
+    <div class="flex-1 min-h-0 rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl flex items-center justify-center">
+      <video id="cinemaVideoEl" controls autoplay class="w-full h-full object-contain bg-black"></video>
+    </div>
   </div>
 
   <!-- UNIVERSAL IN-PAGE MODULE STAGE OVERLAY (OPENS HTML MODULES & GAMES INSIDE 1 WINDOW) -->
@@ -950,7 +954,7 @@
         <span class="text-2xl sm:text-3xl leading-none">🌻</span>
         <span class="text-xl sm:text-2xl font-black tracking-wider mt-1">STEAM</span>
         <span class="text-[10px] sm:text-xs font-extrabold uppercase opacity-85">Nhụy hoa · Tổng quan</span>
-        <span id="badgeImgSTEAM" class="hidden mt-1 px-2 py-0.5 rounded-full bg-emerald-800 text-white text-[9px] font-black">✓ Đã gắn hình</span>
+        <span id="badgeImgSTEAM" class="admin-only hidden mt-1 px-2 py-0.5 rounded-full bg-emerald-800 text-white text-[9px] font-black">✓ Đã gắn hình</span>
       </button>
 
       <!-- 5 OUTER BLOSSOM SATELLITES (S - T - E - A - M) -->
@@ -1514,13 +1518,8 @@
         vid.currentTime = 0;
       }
       modal.classList.remove("hidden");
+      modal.classList.add("flex");
       vid.play().catch(() => {});
-      // Fullscreen the whole document (not just the modal) so clicking "Quay lại" is 0ms instant & never freezes!
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const docEl = document.documentElement;
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-        if (req) { try { const p = req.call(docEl); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-      }
     }
 
     function closeCinemaVideo() {
@@ -1529,10 +1528,7 @@
       const vid = document.getElementById("cinemaVideoEl");
       vid.pause();
       modal.classList.add("hidden");
-      if (document.fullscreenElement === modal || document.webkitFullscreenElement === modal) {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) { try { exit.call(document); } catch (e) {} }
-      }
+      modal.classList.remove("flex");
     }
 
     document.getElementById("btnExitCinemaVideo").addEventListener("click", closeCinemaVideo);
@@ -2728,7 +2724,7 @@
             <span class="text-lg sm:text-xl leading-none">🌸</span>
             <span class="text-2xl sm:text-4xl font-black text-white drop-shadow leading-none mt-0.5">${b.label}</span>
             <span class="text-[9px] sm:text-[11px] font-extrabold text-white/95 leading-tight mt-1 px-1">${b.vi.split("·")[1].trim()}</span>
-            ${hasImg ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 text-[8px] font-black">✓ Có hình</span>` : ""}
+            ${hasImg ? `<span class="admin-only mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 text-[8px] font-black">✓ Có hình</span>` : ""}
           </div>
         `;
         btn.addEventListener("click", () => openSteamBranchViewer(b.key));
