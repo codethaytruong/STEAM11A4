@@ -54,15 +54,109 @@
       padding-left: 2rem;
       padding-right: 2rem;
     }
+    body:not(.admin-mode) .admin-only {
+      display: none !important;
+    }
+    @keyframes curtainFadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(1.04); }
+    }
+    .curtain-closing {
+      animation: curtainFadeOut 0.55s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 0 18px rgba(251, 191, 36, 0); }
+    }
+    .btn-open-pulse {
+      animation: pulseGlow 2.2s infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- ==================== GRAND OPENING CURTAIN (MÀN HÌNH MỞ MÀN TIẾT HỌC) ==================== -->
+  <div id="openingCurtain" class="fixed inset-0 z-40 flex flex-col items-center justify-center text-white p-5 overflow-y-auto hero-bg">
+    <!-- Subtle top-right controls -->
+    <div class="absolute top-4 right-4 flex items-center gap-2 z-10">
+      <button id="btnCurtainFullTv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-950/50 hover:bg-slate-950/75 border border-white/25 text-white text-xs font-extrabold backdrop-blur-xs transition">
+        🖥️ Full TV
+      </button>
+      <button id="btnSkipCurtain" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold backdrop-blur-xs transition">
+        Vào Trang Chủ →
+      </button>
+    </div>
+
+    <!-- Center Stage Content -->
+    <div class="max-w-3xl w-full text-center space-y-5 relative z-10 my-auto">
+      <!-- 5-Tap STEAM Secret Trigger right on the Opening Curtain -->
+      <div class="flex justify-center">
+        <div id="curtainSteamSecret" class="inline-flex items-center gap-1.5 bg-slate-950/50 backdrop-blur-md border border-white/25 px-3 py-2 rounded-2xl shadow-xl cursor-pointer select-none">
+          <span class="steam-letter w-9 h-9 rounded-xl bg-emerald-500 text-white font-black text-lg flex items-center justify-center">S</span>
+          <span class="steam-letter w-9 h-9 rounded-xl bg-sky-500 text-white font-black text-lg flex items-center justify-center">T</span>
+          <span class="steam-letter w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-lg flex items-center justify-center">E</span>
+          <span class="steam-letter w-9 h-9 rounded-xl bg-rose-500 text-white font-black text-lg flex items-center justify-center">A</span>
+          <span class="steam-letter w-9 h-9 rounded-xl bg-purple-500 text-white font-black text-lg flex items-center justify-center">M</span>
+          <span class="pl-2 pr-1 text-xs sm:text-sm font-black tracking-wider text-amber-300 uppercase">TOÁN 11 · LỚP 11A4</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-200">
+          Trường THPT Phan Chu Trinh · Cư Jút, Lâm Đồng · GV: Vũ Linh Trường
+        </div>
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] drop-shadow-lg">
+          FESTIVAL HOA ĐÀ LẠT <span class="text-amber-300">LẦN THỨ XI</span>
+        </h1>
+        <p class="text-base sm:text-2xl font-extrabold text-rose-200">
+          Ứng Dụng 4 Phép Biến Hình · “Bản Giao Hòa Của Sắc Hoa Và Âm Nhạc”
+        </p>
+      </div>
+
+      <!-- BIG OPENING CURTAIN BUTTON -->
+      <div class="pt-3 flex flex-col items-center gap-3">
+        <button id="btnStartOpening" type="button"
+          class="btn-open-pulse inline-flex items-center gap-3 px-8 sm:px-10 py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-slate-950 text-base sm:text-xl font-black shadow-2xl transition active:scale-95">
+          <span class="text-2xl">🎬</span>
+          <span>MỞ MÀN TIẾT HỌC STEAM</span>
+        </button>
+        <div id="curtainMediaStatus" class="text-xs font-bold text-emerald-100/90">
+          Chào mừng Quý Thầy Cô Ban Giám Khảo &amp; các em học sinh lớp 11A4!
+        </div>
+      </div>
+
+      <!-- ADMIN-ONLY MEDIA SETUP BAR ON CURTAIN (Hidden until 5 taps on STEAM!) -->
+      <div class="admin-only max-w-xl mx-auto mt-4 rounded-2xl bg-slate-950/75 border border-amber-400/50 p-4 backdrop-blur-md space-y-3 text-left">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black text-amber-300 uppercase">⚙️ Khu Vực Admin — Chèn Bài Hát &amp; Video Mở Màn</span>
+          <button id="btnCurtainHideAdmin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">🔒 Ẩn Admin</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+            <span>🎵 Chèn Bài Hát (.mp3/.wav)</span>
+            <input id="openingSongInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+            <span>🎬 Chèn Video Mở Màn (.mp4)</span>
+            <input id="openingVideoInput" type="file" accept="video/*" class="hidden" />
+          </label>
+        </div>
+        <div id="adminCurtainLoadedInfo" class="text-[11px] text-emerald-200 leading-snug">
+          Chưa nạp bài hát/video riêng — thầy chọn file từ máy tính rồi bấm <strong>🔒 Ẩn Admin</strong> trước khi mở màn nhé!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN AUDIO PLAYER FOR OPENING SONG -->
+  <audio id="openingAudioEl" loop></audio>
 
   <!-- TOP NAVIGATION -->
   <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-900/10 shadow-xs">
     <div class="tv-container max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <button id="btnBrandHome" type="button" class="flex items-center gap-2.5 min-w-0 text-left">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 via-teal-700 to-rose-700 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 shadow-md">STEAM</div>
+        <div id="steamBadgeSecret" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 via-teal-700 to-rose-700 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 shadow-md select-none">STEAM</div>
         <div class="min-w-0">
           <div class="text-xs sm:text-sm font-black text-slate-900 tracking-tight truncate">TIẾT HỌC STEAM TOÁN 11 · FESTIVAL HOA ĐÀ LẠT XI</div>
           <div class="text-[11px] font-semibold text-slate-500 truncate">Lớp 11A4 · Trường THPT Phan Chu Trinh — Cư Jút, Lâm Đồng · GV: Vũ Linh Trường</div>
@@ -73,8 +167,8 @@
         <button id="btnNavHome" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold hover:bg-emerald-100 transition">
           ← Trang Chủ STEAM
         </button>
-        <button id="btnOpenLocalSlide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition" title="Chèn &amp; chiếu Slide nặng trực tiếp từ máy tính (PDF, HTML, Video, Ảnh)">
-          <span id="lblLocalSlideBtn">📽️ Mở Slide PowerPoint</span>
+        <button id="btnOpenLocalSlide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition" title="Nạp &amp; chiếu Video trực tiếp từ máy tính (bấm Esc để về Trang Chủ)">
+          <span id="lblLocalSlideBtn">🎬 Kho Video Máy Tính</span>
         </button>
         <a href="https://codethaytruong.github.io/festival-11a4-giamkhao" target="_blank" rel="noopener noreferrer"
            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition">
@@ -83,6 +177,9 @@
         <button id="btnOpenQrModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold shadow-xs transition">
           <span>📱 QR TV</span>
         </button>
+        <button id="btnToggleSong" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 text-xs font-extrabold transition" title="Bật / Tắt bài hát nền">🔊 Nhạc nền</button>
+        <button id="btnShowCurtainAgain" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition" title="Quay lại màn hình chờ Mở Màn">🎭 Mở Màn</button>
+        <button id="btnExitAdmin" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-extrabold transition" title="Ẩn toàn bộ nút quản trị">🔒 Ẩn Admin</button>
         <button id="btnFullTv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
           <span id="lblFullTv">🖥️ Full TV</span>
         </button>
@@ -101,7 +198,7 @@
       <div class="tv-container max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-1.5 bg-slate-950/45 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-2xl shadow-lg">
+            <div id="steamHeroSecret" class="inline-flex items-center gap-1.5 bg-slate-950/45 backdrop-blur-md border border-white/20 px-2.5 py-1.5 rounded-2xl shadow-lg cursor-pointer select-none">
               <span class="steam-letter w-8 h-8 rounded-xl bg-emerald-500 text-white font-black text-base flex items-center justify-center">S</span>
               <span class="steam-letter w-8 h-8 rounded-xl bg-sky-500 text-white font-black text-base flex items-center justify-center">T</span>
               <span class="steam-letter w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black text-base flex items-center justify-center">E</span>
@@ -131,7 +228,7 @@
               🌸 Bộ Ảnh 11 Lễ Hội Festival
             </a>
             <button id="btnHeroLocalSlide" type="button" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg transition">
-              📽️ Lối Tắt Slide PowerPoint
+              🎬 Chiếu Video Tiết Học
             </button>
             <a href="#sec-hub" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-extrabold backdrop-blur-xs transition">
               📚 Khu Vực Học Liệu HTML
@@ -145,6 +242,58 @@
     </header>
 
     <main class="tv-container flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-10">
+
+      <!-- SECTION 0: THANH TIẾN TRÌNH TIẾT HỌC 5 BƯỚC (ĐIỀU PHỐI TRỌN TIẾT TRÊN 1 MÀN HÌNH) -->
+      <section class="rounded-3xl bg-white border-2 border-emerald-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Điều phối trực tiếp trên 1 cửa sổ trình duyệt · Bấm Esc để quay về Trang Chủ</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">🎯 TIẾN TRÌNH TIẾT HỌC STEAM (1 CHẠM MỞ NGAY)</h2>
+          </div>
+          <label class="admin-only cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
+            <span>📂 Nạp Video (.mp4) từ máy</span>
+            <input id="quickVideoPicker" type="file" multiple accept="video/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <button type="button" data-flow="video" class="flow-btn group text-left p-3 rounded-2xl bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 transition space-y-1">
+            <div class="text-[10px] font-black text-rose-700 group-hover:text-amber-300 uppercase">Bước 1 · Mở đầu</div>
+            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🎬 Chiếu Video</div>
+            <div class="text-[10px] text-slate-500 group-hover:text-rose-100">Phát full màn hình · Esc thoát</div>
+          </button>
+
+          <button type="button" data-flow="festival11" class="flow-btn group text-left p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-700 border border-emerald-200 hover:border-emerald-700 transition space-y-1">
+            <div class="text-[10px] font-black text-emerald-700 group-hover:text-amber-300 uppercase">Bước 2 · Khám phá</div>
+            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🌸 Video &amp; 11 CT</div>
+            <div class="text-[10px] text-slate-500 group-hover:text-emerald-100">Mở trực tiếp trong trang</div>
+          </button>
+
+          <button type="button" data-flow="chatbot" class="flow-btn group text-left p-3 rounded-2xl bg-sky-50 hover:bg-sky-700 border border-sky-200 hover:border-sky-700 transition space-y-1">
+            <div class="text-[10px] font-black text-sky-700 group-hover:text-amber-300 uppercase">Bước 3 · Tương tác</div>
+            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🤖 Chatbot &amp; Đố vui</div>
+            <div class="text-[10px] text-slate-500 group-hover:text-sky-100">AI hỏi đáp &amp; 12 câu hỏi</div>
+          </button>
+
+          <button type="button" data-flow="groups" class="flow-btn group text-left p-3 rounded-2xl bg-amber-50 hover:bg-amber-500 border border-amber-200 hover:border-amber-500 transition space-y-1">
+            <div class="text-[10px] font-black text-amber-800 group-hover:text-slate-950 uppercase">Bước 4 · 4 Tổ STEAM</div>
+            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-slate-950">🎭 Gameshow &amp; Tranh</div>
+            <div class="text-[10px] text-slate-500 group-hover:text-slate-900">Vào trang riêng từng tổ</div>
+          </button>
+
+          <button type="button" data-flow="kpi" class="flow-btn group text-left p-3 rounded-2xl bg-purple-50 hover:bg-purple-700 border border-purple-200 hover:border-purple-700 transition space-y-1 col-span-2 sm:col-span-1">
+            <div class="text-[10px] font-black text-purple-700 group-hover:text-amber-300 uppercase">Bước 5 · Tổng kết</div>
+            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🏆 Bảng KPI &amp; 95%</div>
+            <div class="text-[10px] text-slate-500 group-hover:text-purple-100">Vinh danh &amp; chia điểm tổ</div>
+          </button>
+        </div>
+
+        <!-- Pre-loaded Local Video Playlist Strip (appears immediately when teacher loads 1+ videos from PC) -->
+        <div id="loadedVideosBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-black text-rose-700 uppercase">🎬 Video đã nạp sẵn:</span>
+          <div id="loadedVideosList" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </section>
 
       <!-- SECTION 1: 5 THÀNH TỐ STEAM -->
       <section class="space-y-4">
@@ -224,7 +373,7 @@
             <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">Trung tâm điều phối tiết hội giảng</span>
             <h2 class="text-xl sm:text-2xl font-black text-white">📚 CÁC MODULE HTML CỦA TIẾT HỌC STEAM</h2>
           </div>
-          <span class="text-xs text-emerald-200 font-semibold">Sẵn sàng gắn link từng trang HTML theo yêu cầu thầy</span>
+          <span class="text-xs text-emerald-200 font-semibold">Khám phá trực tiếp từng hoạt động của tiết học STEAM</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -366,7 +515,7 @@
           <h2 id="grpSheetHeading" class="text-lg sm:text-xl font-black text-slate-900">📌 Hình Ảnh, Nội Dung &amp; Slide Của Tổ</h2>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnOpenLeaderModal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs transition">
+          <button id="btnOpenLeaderModal" type="button" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs transition">
             ✏️ Tổ trưởng chỉnh sửa tổ &amp; đăng bài
           </button>
           <button id="btnRefreshGroupSheet" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-extrabold transition">
@@ -539,25 +688,26 @@
           </p>
         </div>
 
-        <!-- Path Input -->
-        <div class="space-y-2 bg-slate-950/70 border border-white/15 rounded-2xl p-4">
+        <!-- Path Input + 1-Time Windows .reg Activator -->
+        <div class="space-y-2.5 bg-slate-950/70 border border-white/15 rounded-2xl p-4">
           <label for="pptxPathInput" class="block text-xs font-extrabold text-amber-300">Đường dẫn file PowerPoint trên máy tính Windows:</label>
-          <input id="pptxPathInput" type="text" placeholder='VD: D:\HoiGiang\Slide_STEAM_11A4.ppsx'
+          <input id="pptxPathInput" type="text" placeholder='VD: D:\STEAM Festival Đà Lạt.pptx'
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 text-xs sm:text-sm font-mono text-white outline-none" />
           <p class="text-[11px] text-emerald-300 leading-snug">
-            💡 <strong>Cách lấy đường dẫn cực nhanh:</strong> Bấm chuột phải vào file PowerPoint trên máy tính → chọn <strong>Sao chép dưới dạng đường dẫn (Copy as path)</strong> → dán vào ô trên. (Khuyên lưu dạng <strong>.ppsx</strong> để bật thẳng chế độ trình chiếu toàn màn hình!).
+            💡 Microsoft Office chặn mở trực tiếp file ổ đĩa qua link web. Để bấm 1 cái mở thẳng PowerPoint <strong>không báo lỗi, không hiện cảnh báo</strong>, thầy làm đúng 2 bước (chỉ cần cài 1 lần duy nhất trên máy tính):
           </p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btnLaunchPptx" type="button" class="flex-1 py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition">
-              🚀 Lưu &amp; Mở PowerPoint Ngay
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button id="btnDownloadReg" type="button" class="py-3 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg transition">
+              📥 Bước 1: Tải file kích hoạt (.reg)
             </button>
-            <button id="btnClearPptx" type="button" class="px-3.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">
-              Xóa đường dẫn
+            <button id="btnLaunchPptx" type="button" class="py-3 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-lg transition">
+              🚀 Bước 2: Mở PowerPoint Ngay
             </button>
           </div>
-          <p class="text-[10px] text-slate-400 leading-snug">
-            * Lần đầu bấm, trình duyệt sẽ hỏi xác nhận mở PowerPoint — thầy tích ô <strong>“Luôn cho phép”</strong> để những lần sau bật thẳng tức thì không hỏi lại.
-          </p>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[10px] text-slate-400">Tải file <code>.reg</code> xong → nhấp đúp chạy (chọn Yes → OK) là xong vĩnh viễn!</span>
+            <button id="btnClearPptx" type="button" class="text-[10px] font-bold text-rose-300 hover:text-rose-200 shrink-0">Xóa đường dẫn</button>
+          </div>
         </div>
 
         <!-- Secondary option: inline PDF/Video/Images -->
@@ -584,6 +734,31 @@
         <div id="localSlideImgCounter" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/85 text-amber-300 text-xs font-extrabold border border-white/20">Slide 1 / 1</div>
       </div>
     </div>
+  </div>
+
+  <!-- CINEMA FULL-SCREEN VIDEO OVERLAY (100% FULLSCREEN + ONLY 1 FLOATING BACK BUTTON) -->
+  <div id="cinemaVideoModal" class="fixed inset-0 z-50 hidden bg-black">
+    <video id="cinemaVideoEl" controls autoplay class="w-screen h-screen object-contain bg-black"></video>
+    <button id="btnExitCinemaVideo" type="button"
+      class="fixed top-4 left-4 z-50 px-4 py-2 rounded-full bg-slate-950/65 hover:bg-rose-600 text-white/85 hover:text-white border border-white/25 text-xs sm:text-sm font-extrabold backdrop-blur-md opacity-45 hover:opacity-100 transition shadow-lg">
+      ← Quay lại
+    </button>
+  </div>
+
+  <!-- UNIVERSAL IN-PAGE MODULE STAGE OVERLAY (OPENS HTML MODULES & GAMES INSIDE 1 WINDOW) -->
+  <div id="stageOverlay" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
+    <div class="shrink-0 bg-gradient-to-r from-emerald-950 via-slate-900 to-rose-950 text-white px-4 py-2 flex items-center justify-between gap-2 border-b border-white/15">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnCloseStage" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition shrink-0">
+          ← Trở về Trang Chủ (Esc)
+        </button>
+        <div id="stageTitle" class="text-xs sm:text-sm font-extrabold text-white truncate">Module Tiết Học STEAM</div>
+      </div>
+      <a id="stageNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold shrink-0 transition">
+        Mở tab riêng ↗
+      </a>
+    </div>
+    <iframe id="stageIframe" class="flex-1 w-full h-full border-0 bg-white" allow="fullscreen; microphone; autoplay" allowfullscreen title="Nội dung trình chiếu tiết học STEAM"></iframe>
   </div>
 
   <!-- LIGHTBOX MODAL -->
@@ -635,11 +810,11 @@
     const JUDGE_HUB_URL = "https://codethaytruong.github.io/festival-11a4-giamkhao";
     const KPI_API_URL = "https://script.google.com/macros/s/AKfycbxVPvzhwx9uucMeKMOivitU2dNYIUOp59udhhpCaTViGqdQd99v5ihhBLLVIsE5AE97bQ/exec";
 
-    // Link các module HTML tổng thể (sẽ gắn khi thầy gửi link)
+    // Khi để chung 1 thư mục trên máy tính (VD: D:\HoiGiang_STEAM_11A4\), các nút tự mở mượt ngay trong Trang Chủ!
     const MODULE_LINKS = {
-      video: "",
-      chatbot: "",
-      kpi: ""
+      video: "trinh_chieu_video_11_chuong_trinh_festival.html",
+      chatbot: "chatbot_festival_hoa_dalat_2026.html",
+      kpi: "Bang_Cham_KPI_4_To_Festival_Hoa_DaLat_XI.html"
     };
 
     // Dữ liệu 4 Tổ (mỗi tổ có Trang Chủ riêng với nút Vào Game + nút Trải Nghiệm Tranh)
@@ -884,7 +1059,11 @@
 
       const gameBtn = document.getElementById("grpGameBtn");
       gameBtn.href = g.gameUrl;
-      gameBtn.innerHTML = `<span>🎮 Vào Game ${g.name}</span><span>↗</span>`;
+      gameBtn.innerHTML = `<span>🎮 Vào Game ${g.name}</span><span>▶</span>`;
+      gameBtn.onclick = (e) => {
+        e.preventDefault();
+        openStageOverlay(g.gameUrl, `🎮 Gameshow ${g.name} — ${g.gameTitle}`);
+      };
 
       const artBtn = document.getElementById("grpArtBtn");
       artBtn.innerHTML = `<span>🖼️ Trải Nghiệm Tranh ${g.name}</span><span>↗</span>`;
@@ -951,7 +1130,10 @@
     document.getElementById("btnCloseArtExp").addEventListener("click", () => {
       const modal = document.getElementById("artExpModal");
       modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      if (document.fullscreenElement === modal) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (e) {} }
+      }
     });
 
     document.getElementById("btnArtExpNewTab").addEventListener("click", () => {
@@ -1004,12 +1186,150 @@
       }
     });
 
-    // Module slot buttons
+    // ==================== UNIVERSAL STAGE OVERLAY & CINEMA VIDEO PLAYER ====================
+    function openStageOverlay(url, titleText) {
+      if (!url) {
+        showToast("Chưa có đường dẫn module này!");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url) && window.location.href.includes("about:srcdoc")) {
+        showToast("Để mở file HTML cục bộ mượt trong trang, thầy tải các file về để chung 1 thư mục trên máy tính nhé!");
+        return;
+      }
+      document.getElementById("stageTitle").textContent = titleText || "Module Tiết Học STEAM";
+      document.getElementById("stageNewTabLink").href = url;
+      document.getElementById("stageIframe").src = url;
+      const ov = document.getElementById("stageOverlay");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+    }
+
+    function closeStageOverlay() {
+      const ov = document.getElementById("stageOverlay");
+      if (ov.classList.contains("hidden")) return;
+      document.getElementById("stageIframe").src = "";
+      ov.classList.add("hidden");
+      ov.classList.remove("flex");
+    }
+    document.getElementById("btnCloseStage").addEventListener("click", closeStageOverlay);
+
+    // Cinema Local Video Playlist (zero upload, instant play from PC)
+    const cinemaVideos = []; // { name, url }
+
+    function renderLoadedVideosBar() {
+      const bar = document.getElementById("loadedVideosBar");
+      const list = document.getElementById("loadedVideosList");
+      if (!cinemaVideos.length) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      list.innerHTML = "";
+      cinemaVideos.forEach((v, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition";
+        b.textContent = `▶ ${v.name}`;
+        b.addEventListener("click", () => playCinemaVideo(idx));
+        list.appendChild(b);
+      });
+      document.getElementById("lblLocalSlideBtn").textContent = `🟢 Chiếu Video (${cinemaVideos.length})`;
+    }
+
+    function addCinemaVideoFiles(fileList, autoPlayFirst = true) {
+      if (!fileList || !fileList.length) return;
+      const startIdx = cinemaVideos.length;
+      Array.from(fileList).forEach(f => {
+        cinemaVideos.push({ name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f) });
+      });
+      renderLoadedVideosBar();
+      showToast(`Đã nạp ${fileList.length} video từ máy tính!`);
+      if (autoPlayFirst) playCinemaVideo(startIdx);
+    }
+
+    function playCinemaVideo(idx) {
+      const v = cinemaVideos[idx];
+      if (!v) {
+        document.getElementById("quickVideoPicker").click();
+        return;
+      }
+      const modal = document.getElementById("cinemaVideoModal");
+      const vid = document.getElementById("cinemaVideoEl");
+      vid.src = v.url;
+      modal.classList.remove("hidden");
+      vid.play().catch(() => {});
+      if (!document.fullscreenElement) {
+        const req = modal.requestFullscreen || modal.webkitRequestFullscreen;
+        if (req) { try { const p = req.call(modal); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      }
+    }
+
+    function closeCinemaVideo() {
+      const modal = document.getElementById("cinemaVideoModal");
+      if (modal.classList.contains("hidden")) return;
+      const vid = document.getElementById("cinemaVideoEl");
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("btnExitCinemaVideo").addEventListener("click", closeCinemaVideo);
+    document.getElementById("cinemaVideoEl").addEventListener("ended", () => {
+      showToast("Video đã phát xong — bấm Esc hoặc nút Thoát Video để về Trang Chủ!");
+    });
+    document.getElementById("quickVideoPicker").addEventListener("change", (e) => {
+      addCinemaVideoFiles(e.target.files, true);
+      e.target.value = "";
+    });
+
+
+    // Global Esc key: closes Video -> Stage -> Art Experience -> Lightbox -> QR -> returns cleanly to Homepage!
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("cinemaVideoModal").classList.contains("hidden")) { closeCinemaVideo(); return; }
+      if (!document.getElementById("stageOverlay").classList.contains("hidden")) { closeStageOverlay(); return; }
+      if (!document.getElementById("artExpModal").classList.contains("hidden")) {
+        document.getElementById("btnCloseArtExp").click(); return;
+      }
+      if (!document.getElementById("lightboxModal").classList.contains("hidden")) {
+        document.getElementById("btnCloseLb").click(); return;
+      }
+      if (!document.getElementById("qrModal").classList.contains("hidden")) {
+        document.getElementById("btnCloseQr").click(); return;
+      }
+    });
+
+    // 5-Step Lesson Flow Buttons
+    document.querySelectorAll(".flow-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.flow;
+        if (f === "video") {
+          if (cinemaVideos.length) playCinemaVideo(0);
+          else document.getElementById("quickVideoPicker").click();
+        } else if (f === "festival11") {
+          openStageOverlay(MODULE_LINKS.video, "🌸 Trình Chiếu Video & 11 Chương Trình Festival Hoa XI");
+        } else if (f === "chatbot") {
+          openStageOverlay(MODULE_LINKS.chatbot, "🤖 Chatbot AI & Đố Vui 12 Câu — Festival Hoa Đà Lạt XI");
+        } else if (f === "groups") {
+          document.getElementById("sec-4to").scrollIntoView({ behavior: "smooth" });
+        } else if (f === "kpi") {
+          openStageOverlay(MODULE_LINKS.kpi, "🏆 Bảng Tổng Hợp KPI 4 Tổ & Quỹ Điểm 95%");
+        }
+      });
+    });
+
+    // Module slot buttons (open directly in full-screen Stage Overlay)
+    const SLOT_TITLES = {
+      video: "🌸 Trình Chiếu Video & 11 Chương Trình Festival Hoa XI",
+      chatbot: "🤖 Chatbot AI & Đố Vui 12 Câu — Festival Hoa Đà Lạt XI",
+      kpi: "🏆 Bảng Tổng Hợp KPI 4 Tổ & Quỹ Điểm 95%"
+    };
     document.querySelectorAll(".slot-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        const url = MODULE_LINKS[btn.dataset.slot];
-        if (url) window.open(url, "_blank", "noopener,noreferrer");
-        else showToast("Khu vực này đã sẵn sàng — thầy gửi link HTML để em gắn vào nút này nhé!");
+        const slot = btn.dataset.slot;
+        openStageOverlay(MODULE_LINKS[slot], SLOT_TITLES[slot]);
       });
     });
 
@@ -1485,27 +1805,52 @@
       showToast(`Đã nạp Slide từ máy tính (${first.name})!`);
     }
 
-    const PPTX_PATH_KEY = "steam_11a4_pptx_local_path_v1";
+    const PPTX_PATH_KEY = "steam_11a4_pptx_local_path_v2";
+    const DEFAULT_PPTX_PATH = "D:\\STEAM Festival Đà Lạt.pptx";
 
-    function buildPowerPointUri(rawPath) {
-      let clean = (rawPath || "").trim().replace(/^"+|"+$/g, "");
-      if (!clean) return "";
-      if (/^https?:\/\//i.test(clean)) return `ms-powerpoint:ofv|u|${clean}`;
-      // Convert Windows path D:\Folder\File.pptx -> file:///D:/Folder/File.pptx
-      clean = clean.replace(/\\/g, "/");
-      if (!clean.startsWith("file://")) {
-        clean = "file:///" + clean.replace(/^\/+/, "");
+    function encodeUtf16LeWithBom(str) {
+      const buf = new Uint8Array(2 + str.length * 2);
+      buf[0] = 0xFF;
+      buf[1] = 0xFE;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        buf[2 + i * 2] = code & 0xFF;
+        buf[2 + i * 2 + 1] = (code >> 8) & 0xFF;
       }
-      const encoded = clean.replace(/ /g, "%20");
-      return `ms-powerpoint:ofv|u|${encoded}`;
+      return buf;
     }
 
-    function launchSavedPowerPoint(rawPath) {
-      const uri = buildPowerPointUri(rawPath);
-      if (!uri) return false;
-      window.location.href = uri;
-      showToast("🚀 Đang bật PowerPoint trực tiếp từ máy tính...");
-      return true;
+    function downloadWindowsRegShortcut(rawPath) {
+      const clean = (rawPath || "").trim().replace(/^"+|"+$/g, "");
+      if (!clean) return;
+      const escaped = clean.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      const regContent = [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\steam-slide]",
+        '@="URL:STEAM Slide Launcher"',
+        '"URL Protocol"=""',
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\steam-slide\\shell\\open\\command]",
+        `@="explorer.exe \\"${escaped}\\""`,
+        ""
+      ].join("\r\n");
+
+      const bytes = encodeUtf16LeWithBom(regContent);
+      const blob = new Blob([bytes], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Cai_Loi_Tat_PowerPoint_11A4.reg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function launchSavedPowerPoint() {
+      window.location.href = "steam-slide:open";
+      showToast("🚀 Đang mở thẳng file PowerPoint trên máy tính...");
     }
 
     function refreshSlideShortcutLabel() {
@@ -1523,32 +1868,40 @@
     function openLocalSlideModal(forceModal = false) {
       let saved = "";
       try { saved = localStorage.getItem(PPTX_PATH_KEY) || ""; } catch (e) {}
-      // If teacher already saved their PowerPoint path and didn't hold Shift, launch PowerPoint immediately in 1 click!
       if (saved && !forceModal && !localSlideMode) {
-        launchSavedPowerPoint(saved);
+        launchSavedPowerPoint();
         return;
       }
-      document.getElementById("pptxPathInput").value = saved;
+      document.getElementById("pptxPathInput").value = saved || DEFAULT_PPTX_PATH;
       const m = document.getElementById("localSlideModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
     }
 
-    document.getElementById("btnOpenLocalSlide").addEventListener("click", (e) => openLocalSlideModal(e.shiftKey));
-    document.getElementById("btnHeroLocalSlide").addEventListener("click", (e) => openLocalSlideModal(true));
+    document.getElementById("btnOpenLocalSlide").addEventListener("click", () => { if (cinemaVideos.length) playCinemaVideo(0); else document.getElementById("quickVideoPicker").click(); });
+    document.getElementById("btnHeroLocalSlide").addEventListener("click", () => { if (cinemaVideos.length) playCinemaVideo(0); else document.getElementById("quickVideoPicker").click(); });
 
-    document.getElementById("btnLaunchPptx").addEventListener("click", () => {
+    document.getElementById("btnDownloadReg").addEventListener("click", () => {
       const val = document.getElementById("pptxPathInput").value.trim().replace(/^"+|"+$/g, "");
       if (!val) {
-        showToast("Thầy dán đường dẫn file .pptx hoặc .ppsx trên máy tính vào ô trước nhé!");
-        document.getElementById("pptxPathInput").focus();
+        showToast("Thầy dán đường dẫn file .pptx hoặc .ppsx vào ô trước nhé!");
         return;
       }
       try { localStorage.setItem(PPTX_PATH_KEY, val); } catch (e) {}
       refreshSlideShortcutLabel();
+      downloadWindowsRegShortcut(val);
+      showToast("Đã tải Cai_Loi_Tat_PowerPoint_11A4.reg — thầy nhấp đúp chạy (Yes → OK) rồi bấm Bước 2!");
+    });
+
+    document.getElementById("btnLaunchPptx").addEventListener("click", () => {
+      const val = document.getElementById("pptxPathInput").value.trim().replace(/^"+|"+$/g, "");
+      if (val) {
+        try { localStorage.setItem(PPTX_PATH_KEY, val); } catch (e) {}
+        refreshSlideShortcutLabel();
+      }
       document.getElementById("localSlideModal").classList.add("hidden");
       document.getElementById("localSlideModal").classList.remove("flex");
-      launchSavedPowerPoint(val);
+      launchSavedPowerPoint();
     });
 
     document.getElementById("btnClearPptx").addEventListener("click", () => {
@@ -1596,6 +1949,172 @@
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
         if (exit) { try { exit.call(document); } catch (e) {} }
       }
+    });
+
+    // ==================== SECRET 5-TAP "STEAM" ADMIN MODE ====================
+    function setAdminMode(enabled, notify = true) {
+      document.body.classList.toggle("admin-mode", enabled);
+      if (notify) {
+        showToast(enabled
+          ? "🔓 Đã bật chế độ Admin — hiện các nút nạp video & chỉnh sửa/ẩn nội dung!"
+          : "🔒 Đã ẩn chế độ Admin — giao diện sạch sẵn sàng trình chiếu!");
+      }
+    }
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      setAdminMode(true, false);
+    }
+
+    let steamTapCount = 0;
+    let steamTapTimer = null;
+    function handleSteamSecretTap(e) {
+      e.stopPropagation();
+      steamTapCount++;
+      clearTimeout(steamTapTimer);
+      if (steamTapCount >= 5) {
+        steamTapCount = 0;
+        const isNowAdmin = !document.body.classList.contains("admin-mode");
+        setAdminMode(isNowAdmin, true);
+      } else {
+        steamTapTimer = setTimeout(() => { steamTapCount = 0; }, 1400);
+      }
+    }
+
+    document.getElementById("steamBadgeSecret").addEventListener("click", handleSteamSecretTap);
+    document.getElementById("steamHeroSecret").addEventListener("click", handleSteamSecretTap);
+    document.getElementById("btnExitAdmin").addEventListener("click", () => setAdminMode(false, true));
+    document.getElementById("curtainSteamSecret").addEventListener("click", handleSteamSecretTap);
+    document.getElementById("btnCurtainHideAdmin").addEventListener("click", () => setAdminMode(false, true));
+
+    // ==================== OPENING CURTAIN (SONG + VIDEO + OPEN BUTTON) ====================
+    let openingSongUrl = null;
+    let openingSongName = "";
+    let openingVideoUrl = null;
+    let openingVideoName = "";
+
+    document.getElementById("openingCurtain").style.backgroundImage =
+      `linear-gradient(130deg, rgba(6, 78, 59, 0.88) 0%, rgba(15, 23, 42, 0.82) 50%, rgba(131, 24, 67, 0.88) 100%), url('${IMG.khai_mac}')`;
+
+    function updateCurtainAdminInfo() {
+      const parts = [];
+      if (openingSongName) parts.push(`🎵 Bài hát: ${openingSongName}`);
+      if (openingVideoName) parts.push(`🎬 Video mở màn: ${openingVideoName}`);
+      const infoEl = document.getElementById("adminCurtainLoadedInfo");
+      const statusEl = document.getElementById("curtainMediaStatus");
+      if (parts.length) {
+        infoEl.textContent = "Đã nạp sẵn: " + parts.join(" · ");
+        statusEl.textContent = "✨ Đã sẵn sàng âm thanh & hình ảnh mở màn — bấm nút trên để bắt đầu!";
+      }
+    }
+
+    function playGentleFanfare() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.11 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    function dismissOpeningCurtain() {
+      const c = document.getElementById("openingCurtain");
+      c.classList.add("curtain-closing");
+      setTimeout(() => {
+        c.classList.add("hidden");
+        c.classList.remove("curtain-closing");
+      }, 520);
+    }
+
+    function syncSongButtonLabel() {
+      const audio = document.getElementById("openingAudioEl");
+      const btn = document.getElementById("btnToggleSong");
+      if (!openingSongUrl) { btn.classList.add("hidden"); return; }
+      btn.classList.remove("hidden");
+      btn.textContent = audio.paused ? "🔇 Bật nhạc nền" : "🔊 Đang phát nhạc";
+    }
+
+    document.getElementById("openingSongInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (openingSongUrl) URL.revokeObjectURL(openingSongUrl);
+      openingSongUrl = URL.createObjectURL(f);
+      openingSongName = f.name;
+      const audio = document.getElementById("openingAudioEl");
+      audio.src = openingSongUrl;
+      updateCurtainAdminInfo();
+      syncSongButtonLabel();
+      showToast("🎵 Đã nạp bài hát mở màn: " + f.name);
+      e.target.value = "";
+    });
+
+    document.getElementById("openingVideoInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (openingVideoUrl) URL.revokeObjectURL(openingVideoUrl);
+      openingVideoUrl = URL.createObjectURL(f);
+      openingVideoName = f.name;
+      // Also register into Cinema Video playlist so teacher can replay anytime
+      cinemaVideos.unshift({ name: "Mở màn: " + f.name.replace(/\.[^.]+$/, ""), url: openingVideoUrl });
+      renderLoadedVideosBar();
+      updateCurtainAdminInfo();
+      showToast("🎬 Đã nạp video mở màn: " + f.name);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnStartOpening").addEventListener("click", () => {
+      const audio = document.getElementById("openingAudioEl");
+      // Auto-hide admin controls cleanly when opening the show
+      setAdminMode(false, false);
+
+      if (openingVideoUrl) {
+        // Play Opening Video fullscreen; pause background song while video plays so audio doesn't clash
+        audio.pause();
+        syncSongButtonLabel();
+        dismissOpeningCurtain();
+        playCinemaVideo(0);
+      } else if (openingSongUrl) {
+        audio.play().catch(() => {});
+        syncSongButtonLabel();
+        dismissOpeningCurtain();
+        showToast("🎵 Chào mừng đến với Tiết Học STEAM Festival Hoa Đà Lạt XI!");
+      } else {
+        playGentleFanfare();
+        dismissOpeningCurtain();
+      }
+    });
+
+    document.getElementById("btnSkipCurtain").addEventListener("click", () => {
+      dismissOpeningCurtain();
+    });
+
+    document.getElementById("btnToggleSong").addEventListener("click", () => {
+      const audio = document.getElementById("openingAudioEl");
+      if (!openingSongUrl) return;
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+      syncSongButtonLabel();
+    });
+
+    document.getElementById("btnShowCurtainAgain").addEventListener("click", () => {
+      const c = document.getElementById("openingCurtain");
+      c.classList.remove("hidden", "curtain-closing");
+    });
+
+    document.getElementById("btnCurtainFullTv").addEventListener("click", () => {
+      document.getElementById("btnFullTv").click();
     });
 
     // Fullscreen TV
