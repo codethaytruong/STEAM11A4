@@ -205,9 +205,6 @@
         <button id="btnNavHome" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold hover:bg-emerald-100 transition">
           ← Trang Chủ STEAM
         </button>
-        <button id="btnOpenLocalSlide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition" title="Nạp &amp; chiếu Video trực tiếp từ máy tính (bấm Esc để về Trang Chủ)">
-          <span id="lblLocalSlideBtn">🎬 Kho Video Máy Tính</span>
-        </button>
         <a href="https://codethaytruong.github.io/festival-11a4-giamkhao" target="_blank" rel="noopener noreferrer"
            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition">
           <span>📝 Cổng Giám Khảo</span>
@@ -265,9 +262,6 @@
             <a href="#sec-lehoi" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-extrabold backdrop-blur-xs transition">
               🌸 Bộ Ảnh 11 Lễ Hội Festival
             </a>
-            <button id="btnHeroLocalSlide" type="button" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg transition">
-              🎬 Chiếu Video Tiết Học
-            </button>
             <a href="#sec-hub" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs sm:text-sm font-extrabold backdrop-blur-xs transition">
               📚 Khu Vực Học Liệu HTML
             </a>
@@ -288,10 +282,6 @@
             <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Điều phối trực tiếp trên 1 cửa sổ trình duyệt · Bấm Esc để quay về Trang Chủ</span>
             <h2 class="text-base sm:text-lg font-black text-slate-900">🎯 TIẾN TRÌNH TIẾT HỌC STEAM (1 CHẠM MỞ NGAY)</h2>
           </div>
-          <label class="admin-only cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
-            <span>📂 Nạp Video (.mp4) từ máy</span>
-            <input id="quickVideoPicker" type="file" multiple accept="video/*" class="hidden" />
-          </label>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -511,18 +501,36 @@
             <p id="grpEventLine" class="text-sm sm:text-base text-amber-200 font-bold"></p>
             <p id="grpDesc" class="text-sm text-emerald-50/95 leading-relaxed max-w-2xl"></p>
 
-            <!-- 2 HUGE ACTION BUTTONS: VÀO GAME & TRẢI NGHIỆM TRANH -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-w-xl">
+            <!-- 3 HUGE ACTION BUTTONS: VÀO GAME, TRẢI NGHIỆM TRANH & SỰ KIỆN TỔ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 max-w-2xl">
               <a id="grpGameBtn" href="#" target="_blank" rel="noopener noreferrer"
-                 class="flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm sm:text-base font-black shadow-xl transition">
-                <span>🎮 Vào Gameshow Tổ</span>
-                <span>↗</span>
+                 class="flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-xl transition">
+                <span>🎮 Vào Game Tổ</span>
+                <span>▶</span>
               </a>
               <button id="grpArtBtn" type="button"
-                 class="flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm sm:text-base font-black shadow-xl border border-rose-300/40 transition">
+                 class="flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-xl border border-rose-300/40 transition">
                 <span>🖼️ Trải Nghiệm Tranh</span>
                 <span>↗</span>
               </button>
+              <button id="grpGameshowVidBtn" type="button"
+                 class="flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow-xl border border-emerald-200/50 transition">
+                <span>🎬 Sự kiện</span>
+                <span>▶</span>
+              </button>
+            </div>
+            <!-- Admin-only pickers to attach local PC video + audio for this group's Event -->
+            <div class="admin-only flex flex-wrap items-center gap-2 pt-1">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/60 hover:bg-slate-950/80 border border-amber-300/50 text-amber-300 text-xs font-extrabold transition">
+                <span id="lblAttachGrpVid">📂 Chèn Video Sự kiện (từ máy)</span>
+                <input id="grpGameshowVidInput" type="file" accept="video/*" class="hidden" />
+              </label>
+              <span id="grpVidLoadedTag" class="hidden text-[11px] font-bold text-emerald-200">✓ Video</span>
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/60 hover:bg-slate-950/80 border border-sky-300/50 text-sky-300 text-xs font-extrabold transition">
+                <span id="lblAttachGrpAud">🎵 Chèn Âm thanh Sự kiện (từ máy)</span>
+                <input id="grpEventAudInput" type="file" accept="audio/*" class="hidden" />
+              </label>
+              <span id="grpAudLoadedTag" class="hidden text-[11px] font-bold text-sky-200">✓ Âm thanh</span>
             </div>
           </div>
 
@@ -824,6 +832,7 @@
     </div>
     <div class="flex-1 min-h-0 rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl flex items-center justify-center">
       <video id="cinemaVideoEl" controls autoplay class="w-full h-full object-contain bg-black"></video>
+      <audio id="cinemaEventAudioEl" preload="auto" class="hidden"></audio>
     </div>
   </div>
 
@@ -1341,6 +1350,11 @@
       artBtn.innerHTML = `<span>🖼️ Trải Nghiệm Tranh ${g.name}</span><span>↗</span>`;
       artBtn.onclick = () => openArtExperience(g);
 
+      const gsVidBtn = document.getElementById("grpGameshowVidBtn");
+      gsVidBtn.innerHTML = `<span>🎬 Sự kiện ${g.name}</span><span>▶</span>`;
+      gsVidBtn.onclick = () => playGroupEventMedia(groupId);
+      updateGroupVidTag(groupId);
+
       applyGroupProfileToView(groupId);
 
       // Render Quick Group Switcher Tabs
@@ -1505,7 +1519,6 @@
         b.addEventListener("click", () => playCinemaVideo(idx));
         list.appendChild(b);
       });
-      document.getElementById("lblLocalSlideBtn").textContent = `🟢 Chiếu Video (${cinemaVideos.length})`;
     }
 
     function addCinemaVideoFiles(fileList, autoPlayFirst = true) {
@@ -1519,14 +1532,28 @@
       if (autoPlayFirst) playCinemaVideo(startIdx);
     }
 
+    let cinemaExternalAudioActive = false;
+
+    function stopCinemaExternalAudio() {
+      cinemaExternalAudioActive = false;
+      const aud = document.getElementById("cinemaEventAudioEl");
+      if (aud) {
+        aud.pause();
+        aud.currentTime = 0;
+      }
+    }
+
     function playCinemaVideo(idx) {
       const v = cinemaVideos[idx];
       if (!v) {
-        document.getElementById("quickVideoPicker").click();
+        const c = document.getElementById("openingCurtain");
+        c.classList.remove("hidden", "curtain-closing");
         return;
       }
+      stopCinemaExternalAudio();
       const modal = document.getElementById("cinemaVideoModal");
       const vid = document.getElementById("cinemaVideoEl");
+      vid.muted = false;
       if (vid.src !== v.url) {
         vid.src = v.url;
       } else {
@@ -1537,23 +1564,151 @@
       vid.play().catch(() => {});
     }
 
+    // Per-group local PC Event videos + synced audio tracks (Tổ 1..4)
+    const groupEventVideos = [null, null, null, null];
+    const groupEventAudios = [null, null, null, null];
+
+    function updateGroupVidTag(gIdx) {
+      const vidTag = document.getElementById("grpVidLoadedTag");
+      const vidLbl = document.getElementById("lblAttachGrpVid");
+      const audTag = document.getElementById("grpAudLoadedTag");
+      const audLbl = document.getElementById("lblAttachGrpAud");
+      const hasVid = Boolean(groupEventVideos[gIdx]);
+      const hasAud = Boolean(groupEventAudios[gIdx]);
+      if (vidTag && vidLbl) {
+        vidTag.classList.toggle("hidden", !hasVid);
+        vidLbl.textContent = hasVid
+          ? `📂 Đổi Video Sự kiện Tổ ${gIdx + 1}`
+          : `📂 Chèn Video Sự kiện Tổ ${gIdx + 1}`;
+      }
+      if (audTag && audLbl) {
+        audTag.classList.toggle("hidden", !hasAud);
+        audLbl.textContent = hasAud
+          ? `🎵 Đổi Âm thanh Sự kiện Tổ ${gIdx + 1}`
+          : `🎵 Chèn Âm thanh Sự kiện Tổ ${gIdx + 1}`;
+      }
+    }
+
+    function playGroupEventMedia(gIdx) {
+      const vidUrl = groupEventVideos[gIdx];
+      const audUrl = groupEventAudios[gIdx];
+      if (!vidUrl) {
+        if (document.body.classList.contains("admin-mode")) {
+          document.getElementById("grpGameshowVidInput").click();
+        } else {
+          showToast(`Chưa chèn video Sự kiện cho Tổ ${gIdx + 1} — bật Admin (5 lần chữ STEAM) để nạp từ máy tính!`);
+        }
+        return;
+      }
+      const modal = document.getElementById("cinemaVideoModal");
+      const vid = document.getElementById("cinemaVideoEl");
+      const aud = document.getElementById("cinemaEventAudioEl");
+
+      if (vid.src !== vidUrl) vid.src = vidUrl;
+      else vid.currentTime = 0;
+
+      if (audUrl && aud) {
+        cinemaExternalAudioActive = true;
+        vid.muted = true; // Phát hình từ video, lấy tiếng hoàn toàn từ file âm thanh ghép
+        if (aud.src !== audUrl) aud.src = audUrl;
+        else aud.currentTime = 0;
+        aud.playbackRate = vid.playbackRate || 1;
+      } else {
+        stopCinemaExternalAudio();
+        vid.muted = false;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      vid.play().catch(() => {});
+      if (cinemaExternalAudioActive && aud) {
+        aud.play().catch(() => {});
+      }
+    }
+
+    document.getElementById("grpGameshowVidInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (groupEventVideos[activeGroupId]) {
+        try { URL.revokeObjectURL(groupEventVideos[activeGroupId]); } catch (ex) {}
+      }
+      groupEventVideos[activeGroupId] = URL.createObjectURL(f);
+      updateGroupVidTag(activeGroupId);
+      showToast(`🎬 Đã nạp Video Sự kiện cho Tổ ${activeGroupId + 1}!`);
+      e.target.value = "";
+    });
+
+    document.getElementById("grpEventAudInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (groupEventAudios[activeGroupId]) {
+        try { URL.revokeObjectURL(groupEventAudios[activeGroupId]); } catch (ex) {}
+      }
+      groupEventAudios[activeGroupId] = URL.createObjectURL(f);
+      updateGroupVidTag(activeGroupId);
+      showToast(`🎵 Đã nạp Âm thanh Sự kiện cho Tổ ${activeGroupId + 1}!`);
+      e.target.value = "";
+    });
+
     function closeCinemaVideo() {
       const modal = document.getElementById("cinemaVideoModal");
       if (modal.classList.contains("hidden")) return;
       const vid = document.getElementById("cinemaVideoEl");
       vid.pause();
+      stopCinemaExternalAudio();
+      vid.muted = false;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
     document.getElementById("btnExitCinemaVideo").addEventListener("click", closeCinemaVideo);
-    document.getElementById("cinemaVideoEl").addEventListener("ended", () => {
-      showToast("Video đã phát xong — bấm Esc hoặc nút Thoát Video để về Trang Chủ!");
-    });
-    document.getElementById("quickVideoPicker").addEventListener("change", (e) => {
-      addCinemaVideoFiles(e.target.files, true);
-      e.target.value = "";
-    });
+
+    // Sync external event audio track with video playback (play / pause / seek / rate / ended)
+    (function bindCinemaAudioSync() {
+      const vid = document.getElementById("cinemaVideoEl");
+      const aud = document.getElementById("cinemaEventAudioEl");
+      if (!vid || !aud) return;
+
+      vid.addEventListener("play", () => {
+        if (!cinemaExternalAudioActive) return;
+        vid.muted = true;
+        if (!isFinite(aud.duration) || vid.currentTime < aud.duration) {
+          if (Math.abs(aud.currentTime - vid.currentTime) > 0.35) {
+            try { aud.currentTime = vid.currentTime; } catch (ex) {}
+          }
+          aud.play().catch(() => {});
+        }
+      });
+
+      vid.addEventListener("pause", () => {
+        if (!cinemaExternalAudioActive) return;
+        aud.pause();
+      });
+
+      vid.addEventListener("seeked", () => {
+        if (!cinemaExternalAudioActive) return;
+        if (isFinite(aud.duration) && vid.currentTime >= aud.duration) {
+          aud.pause();
+          return;
+        }
+        try { aud.currentTime = vid.currentTime; } catch (ex) {}
+        if (!vid.paused) aud.play().catch(() => {});
+      });
+
+      vid.addEventListener("ratechange", () => {
+        if (!cinemaExternalAudioActive) return;
+        aud.playbackRate = vid.playbackRate || 1;
+      });
+
+      vid.addEventListener("ended", () => {
+        if (cinemaExternalAudioActive) {
+          aud.pause();
+          aud.currentTime = 0;
+        }
+        showToast("Video đã phát xong — bấm Esc hoặc nút Quay lại Trang Chủ!");
+      });
+    })();
+
 
 
     // Global Esc key: closes Video -> Stage -> Art Experience -> Lightbox -> QR -> returns cleanly to Homepage!
@@ -1564,6 +1719,7 @@
       if (!document.getElementById("steamImgViewer").classList.contains("hidden")) { closeSteamImgViewer(); return; }
       if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) { closeSteamFlowerModal(); return; }
       if (!document.getElementById("kpiEmbeddedModal").classList.contains("hidden")) { closeEmbeddedKpi(); return; }
+      if (!document.getElementById("leaderModal").classList.contains("hidden")) { closeLeaderModal(); return; }
       if (!document.getElementById("stageOverlay").classList.contains("hidden")) { closeStageOverlay(); return; }
       if (!document.getElementById("artExpModal").classList.contains("hidden")) {
         document.getElementById("btnCloseArtExp").click(); return;
@@ -1905,6 +2061,16 @@
     }
     document.getElementById("btnLdrTabProfile").addEventListener("click", () => switchLeaderSubTab("profile"));
     document.getElementById("btnLdrTabPost").addEventListener("click", () => switchLeaderSubTab("post"));
+
+    function closeLeaderModal() {
+      const m = document.getElementById("leaderModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    document.getElementById("btnCloseLeader").addEventListener("click", closeLeaderModal);
+    document.getElementById("leaderModal").addEventListener("click", (e) => {
+      if (e.target.id === "leaderModal") closeLeaderModal();
+    });
 
     document.getElementById("btnOpenLeaderModal").addEventListener("click", () => {
       const g = GROUPS[activeGroupId];
@@ -2250,7 +2416,6 @@
         document.getElementById("localSlideName").textContent = `📽️ Slide: ${first.name}`;
       }
 
-      document.getElementById("lblLocalSlideBtn").textContent = "🟢 Chiếu Slide Của Tôi";
       showToast(`Đã nạp Slide từ máy tính (${first.name})!`);
     }
 
@@ -2307,10 +2472,7 @@
       try { saved = localStorage.getItem(PPTX_PATH_KEY) || ""; } catch (e) {}
       if (saved) {
         const fname = saved.replace(/^"+|"+$/g, "").split(/[\\/]/).pop();
-        document.getElementById("lblLocalSlideBtn").textContent = "🟢 Mở PowerPoint";
-        document.getElementById("btnOpenLocalSlide").title = `Bấm để mở ngay: ${fname} (Giữ Shift + bấm để đổi file)`;
       } else {
-        document.getElementById("lblLocalSlideBtn").textContent = "📽️ Mở Slide PowerPoint";
       }
     }
 
@@ -2327,9 +2489,7 @@
       m.classList.add("flex");
     }
 
-    document.getElementById("btnOpenLocalSlide").addEventListener("click", () => { if (cinemaVideos.length) playCinemaVideo(0); else document.getElementById("quickVideoPicker").click(); });
-    document.getElementById("btnHeroLocalSlide").addEventListener("click", () => { if (cinemaVideos.length) playCinemaVideo(0); else document.getElementById("quickVideoPicker").click(); });
-
+        
     document.getElementById("btnDownloadReg").addEventListener("click", () => {
       const val = document.getElementById("pptxPathInput").value.trim().replace(/^"+|"+$/g, "");
       if (!val) {
