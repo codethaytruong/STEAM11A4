@@ -72,6 +72,32 @@
     .btn-open-pulse {
       animation: pulseGlow 2.2s infinite;
     }
+    .flower-stage {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.20) 0%, rgba(20, 83, 45, 0.92) 48%, rgba(15, 23, 42, 0.98) 100%);
+    }
+    .satellite-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.15);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.45s ease;
+    }
+    .flower-bloomed .satellite-node {
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1);
+      opacity: 1;
+    }
+    .satellite-node:hover {
+      z-index: 20;
+    }
+    .petal-ring {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .satellite-node:hover .petal-ring {
+      transform: scale(1.09);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -256,35 +282,53 @@
           </label>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <button type="button" data-flow="video" class="flow-btn group text-left p-3 rounded-2xl bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 transition space-y-1">
-            <div class="text-[10px] font-black text-rose-700 group-hover:text-amber-300 uppercase">Bước 1 · Mở đầu</div>
-            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🎬 Chiếu Video</div>
-            <div class="text-[10px] text-slate-500 group-hover:text-rose-100">Phát full màn hình · Esc thoát</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button type="button" data-flow="moman" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-600 border-2 border-rose-200 hover:border-rose-600 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-rose-600 group-hover:bg-white text-white group-hover:text-rose-700 font-black text-xs flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white truncate">Mở màn</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-rose-100 truncate">Video &amp; Nhạc</div>
+            </div>
           </button>
 
-          <button type="button" data-flow="festival11" class="flow-btn group text-left p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-700 border border-emerald-200 hover:border-emerald-700 transition space-y-1">
-            <div class="text-[10px] font-black text-emerald-700 group-hover:text-amber-300 uppercase">Bước 2 · Khám phá</div>
-            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🌸 Video &amp; 11 CT</div>
-            <div class="text-[10px] text-slate-500 group-hover:text-emerald-100">Mở trực tiếp trong trang</div>
+          <button type="button" data-flow="gioithieu" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-700 border-2 border-emerald-200 hover:border-emerald-700 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-emerald-700 group-hover:bg-white text-white group-hover:text-emerald-800 font-black text-xs flex items-center justify-center shrink-0">2</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white truncate">Giới thiệu</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-emerald-100 truncate">Festival XI</div>
+            </div>
           </button>
 
-          <button type="button" data-flow="chatbot" class="flow-btn group text-left p-3 rounded-2xl bg-sky-50 hover:bg-sky-700 border border-sky-200 hover:border-sky-700 transition space-y-1">
-            <div class="text-[10px] font-black text-sky-700 group-hover:text-amber-300 uppercase">Bước 3 · Tương tác</div>
-            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🤖 Chatbot &amp; Đố vui</div>
-            <div class="text-[10px] text-slate-500 group-hover:text-sky-100">AI hỏi đáp &amp; 12 câu hỏi</div>
+          <button type="button" data-flow="ynghiasteam" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-700 border-2 border-sky-200 hover:border-sky-700 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-sky-700 group-hover:bg-white text-white group-hover:text-sky-800 font-black text-xs flex items-center justify-center shrink-0">3</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white truncate">Ý nghĩa STEAM</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-sky-100 truncate">5 thành tố</div>
+            </div>
           </button>
 
-          <button type="button" data-flow="groups" class="flow-btn group text-left p-3 rounded-2xl bg-amber-50 hover:bg-amber-500 border border-amber-200 hover:border-amber-500 transition space-y-1">
-            <div class="text-[10px] font-black text-amber-800 group-hover:text-slate-950 uppercase">Bước 4 · 4 Tổ STEAM</div>
-            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-slate-950">🎭 Gameshow &amp; Tranh</div>
-            <div class="text-[10px] text-slate-500 group-hover:text-slate-900">Vào trang riêng từng tổ</div>
+          <button type="button" data-flow="gioithieuto" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-500 border-2 border-amber-200 hover:border-amber-500 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-amber-500 group-hover:bg-white text-slate-950 font-black text-xs flex items-center justify-center shrink-0">4</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-slate-950 truncate">Giới thiệu Tổ</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-slate-900 truncate">4 Tổ &amp; Game</div>
+            </div>
           </button>
 
-          <button type="button" data-flow="kpi" class="flow-btn group text-left p-3 rounded-2xl bg-purple-50 hover:bg-purple-700 border border-purple-200 hover:border-purple-700 transition space-y-1 col-span-2 sm:col-span-1">
-            <div class="text-[10px] font-black text-purple-700 group-hover:text-amber-300 uppercase">Bước 5 · Tổng kết</div>
-            <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white">🏆 Bảng KPI &amp; 95%</div>
-            <div class="text-[10px] text-slate-500 group-hover:text-purple-100">Vinh danh &amp; chia điểm tổ</div>
+          <button type="button" data-flow="trienlam" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-pink-50 hover:bg-pink-600 border-2 border-pink-200 hover:border-pink-600 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-pink-600 group-hover:bg-white text-white group-hover:text-pink-700 font-black text-xs flex items-center justify-center shrink-0">5</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white truncate">Triển lãm</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-pink-100 truncate">Tranh &amp; 3D</div>
+            </div>
+          </button>
+
+          <button type="button" data-flow="kpi" class="flow-btn group flex items-center gap-2 p-2.5 rounded-2xl bg-purple-50 hover:bg-purple-700 border-2 border-purple-200 hover:border-purple-700 transition text-left">
+            <span class="w-7 h-7 rounded-xl bg-purple-700 group-hover:bg-white text-white group-hover:text-purple-800 font-black text-xs flex items-center justify-center shrink-0">6</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-white truncate">KPI</div>
+              <div class="text-[10px] text-slate-500 group-hover:text-purple-100 truncate">Chấm &amp; 95%</div>
+            </div>
           </button>
         </div>
 
@@ -296,7 +340,7 @@
       </section>
 
       <!-- SECTION 1: 5 THÀNH TỐ STEAM -->
-      <section class="space-y-4">
+      <section id="sec-steam" class="space-y-4 scroll-mt-20">
         <div class="text-center max-w-2xl mx-auto space-y-1">
           <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-black uppercase tracking-wider">Mô hình giáo dục liên môn</span>
           <h2 class="text-xl sm:text-2xl font-black text-slate-900">5 THÀNH TỐ <span class="text-emerald-700">S</span>·<span class="text-sky-600">T</span>·<span class="text-amber-600">E</span>·<span class="text-rose-600">A</span>·<span class="text-purple-700">M</span> TRONG TIẾT HỌC</h2>
@@ -579,9 +623,16 @@
 
       <!-- TAB A: EDIT GROUP AVATAR + 3 CONTENT CARDS -->
       <form id="leaderProfileForm" class="space-y-3">
-        <div>
-          <label for="ldrAvatarInput" class="block text-xs font-extrabold text-slate-800 mb-1">🖼️ Link Hình Đại Diện của Tổ (Google Drive hoặc link ảnh):</label>
-          <input id="ldrAvatarInput" type="url" placeholder="Để trống nếu giữ ảnh mặc định; dán link ảnh Drive công khai để đổi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <label for="ldrAvatarInput" class="block text-xs font-extrabold text-slate-800">🖼️ Hình Đại Diện của Tổ (tải thẳng lên Drive thầy hoặc dán link):</label>
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shrink-0 transition">
+              📤 Tải ảnh từ máy
+              <input id="ldrAvatarFile" type="file" accept="image/*" class="hidden" />
+            </label>
+            <input id="ldrAvatarInput" type="url" placeholder="Hoặc dán link ảnh Drive..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+          </div>
+          <div id="ldrAvatarFileStatus" class="hidden text-[11px] font-bold text-emerald-700"></div>
         </div>
 
         <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
@@ -626,9 +677,15 @@
             </label>
           </div>
 
-          <div>
-            <label for="ldrTitleInput" class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề *</label>
-            <input id="ldrTitleInput" type="text" required placeholder="VD: Tranh triển lãm Phép Tịnh Tiến của Tổ 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm font-semibold outline-none" />
+          <div class="grid grid-cols-4 gap-2">
+            <div class="col-span-3">
+              <label for="ldrTitleInput" class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề *</label>
+              <input id="ldrTitleInput" type="text" required placeholder="VD: Tranh triển lãm Phép Tịnh Tiến của Tổ 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm font-semibold outline-none" />
+            </div>
+            <div>
+              <label for="ldrOrderInput" class="block text-xs font-bold text-emerald-800 mb-1">Thứ tự</label>
+              <input id="ldrOrderInput" type="number" min="1" step="1" value="1" class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 text-center text-xs sm:text-sm font-black text-emerald-950 outline-none" />
+            </div>
           </div>
 
           <div>
@@ -636,10 +693,19 @@
             <textarea id="ldrDescInput" rows="2" placeholder="Giải thích ngắn gọn ý tưởng, phép biến hình ứng dụng..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs sm:text-sm outline-none"></textarea>
           </div>
 
-          <div id="ldrUrlWrap">
-            <label for="ldrUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Link Ảnh Google Drive / Google Slides / Canva</label>
-            <input id="ldrUrlInput" type="url" placeholder="https://drive.google.com/file/d/... hoặc link Slides/Canva" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
-            <p class="text-[10px] text-slate-500 mt-1">Lưu ý: Mở quyền chia sẻ <strong>Bất kỳ ai có đường liên kết đều xem được</strong> để ảnh/slide tự hiển thị.</p>
+          <div id="ldrUrlWrap" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="block text-xs font-extrabold text-slate-800">📤 Tải file Ảnh / Slide PDF trực tiếp lên Drive thầy (tự ghi link vào Sheet):</label>
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0 transition">
+                📂 Chọn file từ điện thoại / máy tính
+                <input id="ldrPostFile" type="file" accept="image/*,.pdf,.pptx,.ppt" class="hidden" />
+              </label>
+              <span id="ldrPostFileStatus" class="text-[11px] font-bold text-emerald-700">Chưa chọn file (tối đa ~12 MB)</span>
+            </div>
+            <div class="pt-1 border-t border-slate-200">
+              <label for="ldrUrlInput" class="block text-[11px] font-bold text-slate-600 mb-1">Hoặc dán link Google Slides / Canva / Drive có sẵn:</label>
+              <input id="ldrUrlInput" type="url" placeholder="https://docs.google.com/presentation/... hoặc link Canva" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 text-xs outline-none" />
+            </div>
           </div>
 
           <button id="btnSubmitLeaderPost" type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-md transition">
@@ -648,7 +714,7 @@
         </form>
 
         <div class="pt-3 border-t border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold text-slate-700">Các mục đang hiển thị của tổ (bấm Ẩn nếu cần gỡ):</div>
+          <div class="text-xs font-extrabold text-slate-700">Xếp thứ tự &amp; quản lý các mục đang hiển thị (bấm ↑ / ↓ để đổi vị trí):</div>
           <div id="leaderExistingList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
       </div>
@@ -759,6 +825,177 @@
       </a>
     </div>
     <iframe id="stageIframe" class="flex-1 w-full h-full border-0 bg-white" allow="fullscreen; microphone; autoplay" allowfullscreen title="Nội dung trình chiếu tiết học STEAM"></iframe>
+  </div>
+
+  <!-- BUILT-IN INTRO STAGE: 2/3 VIDEO LEFT + 1/3 11 TOPICS RIGHT WITH PREV/NEXT -->
+  <div id="introStageModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950 text-white">
+    <!-- Slim Top Bar -->
+    <div class="shrink-0 bg-gradient-to-r from-emerald-950 via-slate-900 to-rose-950 px-4 py-2 flex items-center justify-between gap-2 border-b border-white/15">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnCloseIntroStage" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition shrink-0">
+          ← Quay lại Trang Chủ (Esc)
+        </button>
+        <div class="text-xs sm:text-sm font-extrabold text-white truncate">🌸 GIỚI THIỆU FESTIVAL HOA ĐÀ LẠT XI — 11 CHỦ ĐỀ CHÍNH</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+          <span>📂 Chèn Video (.mp4)</span>
+          <input id="introVideoInput" type="file" accept="video/*" class="hidden" />
+        </label>
+        <button id="btnIntroFullTv" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
+          🖥️ Full TV
+        </button>
+      </div>
+    </div>
+
+    <!-- Split 2/3 Left Video + 1/3 Right 11 Topics -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+      <!-- LEFT 2/3: VIDEO PLAYER -->
+      <div id="introVideoDrop" class="w-full lg:w-2/3 flex-1 lg:flex-none bg-black relative flex items-center justify-center p-2 sm:p-3">
+        <div id="introVideoEmpty" class="max-w-md w-full rounded-3xl border-2 border-dashed border-emerald-500/50 bg-slate-900/90 p-7 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-600/25 border border-rose-400/40 text-amber-300 flex items-center justify-center text-3xl">🎬</div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-black text-white">Khung Chiếu Video Giới Thiệu (2/3 Màn Hình)</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Chọn file video (.mp4, .webm) từ máy tính hoặc kéo thả vào đây để phát song song với 11 chủ đề bên phải.</p>
+          </div>
+          <label class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow-lg transition">
+            <span>📂 Chọn Video từ máy tính</span>
+            <input id="introVideoInputBig" type="file" accept="video/*" class="hidden" />
+          </label>
+        </div>
+        <video id="introVideoEl" controls class="hidden w-full h-full object-contain rounded-xl bg-black"></video>
+      </div>
+
+      <!-- RIGHT 1/3: 11 TOPICS CAROUSEL WITH PREV / NEXT BUTTONS -->
+      <aside class="w-full lg:w-1/3 bg-slate-900 border-t lg:border-t-0 lg:border-l border-white/15 flex flex-col justify-between p-4 gap-3 overflow-y-auto">
+        <!-- Topic Counter & Auto-play -->
+        <div class="flex items-center justify-between gap-2">
+          <span id="introTopicCounter" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase">CHỦ ĐỀ 01 / 11</span>
+          <button id="btnIntroAuto" type="button" class="px-3 py-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+            ▶ Tự chuyển (5s)
+          </button>
+        </div>
+
+        <!-- Big Visual Topic Card -->
+        <div class="flex-1 flex flex-col justify-center space-y-3">
+          <div class="rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-2xl aspect-[16/10] bg-slate-950 relative">
+            <img id="introTopicImg" src="" alt="" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
+            <span id="introTopicBadge" class="absolute bottom-2.5 left-3 right-3 text-xs font-black text-amber-300 uppercase tracking-wide"></span>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/80 border border-white/10 p-4 space-y-2">
+            <h3 id="introTopicTitle" class="text-lg sm:text-xl font-black text-white leading-snug"></h3>
+            <div id="introTopicMeta" class="text-xs sm:text-sm font-bold text-emerald-300 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Big Prev / Next Controls + 11 Numbered Pills -->
+        <div class="space-y-2.5 pt-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnIntroPrev" type="button" class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-black transition">
+              ‹ Chủ đề trước
+            </button>
+            <button id="btnIntroNext" type="button" class="py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow-lg transition">
+              Chủ đề tiếp ›
+            </button>
+          </div>
+          <div id="introTopicDots" class="grid grid-cols-11 gap-1"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- BUILT-IN SECTION 3: 5-PETAL STEAM SATELLITE FLOWER STAGE -->
+  <div id="steamFlowerModal" class="fixed inset-0 z-50 hidden flex-col flower-stage text-white overflow-hidden">
+    <!-- Slim Top Bar -->
+    <div class="shrink-0 bg-slate-950/60 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-2 border-b border-white/15 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnCloseSteamFlower" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition shrink-0">
+          ← Quay lại Trang Chủ (Esc)
+        </button>
+        <div class="text-xs sm:text-sm font-extrabold text-white truncate">🌸 Ý NGHĨA GIÁO DỤC STEAM — BẤM VÀO TỪNG BÔNG HOA ĐỂ XEM HÌNH</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenSteamImgAdmin" type="button" class="admin-only px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition">
+          ⚙️ Chèn 6 Hình STEAM (Admin)
+        </button>
+        <button id="btnSteamFlowerFs" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
+          🖥️ Full TV
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Blooming Satellite Canvas -->
+    <div id="steamOrbitArena" class="flex-1 relative flex items-center justify-center overflow-hidden p-4">
+      <!-- Connecting Golden Stems SVG -->
+      <svg id="steamStemsSvg" viewBox="0 0 640 640" class="pointer-events-none absolute w-[min(86vw,580px)] h-[min(86vw,580px)] max-h-[76vh] opacity-75">
+        <defs>
+          <radialGradient id="stemGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.35" />
+          </radialGradient>
+        </defs>
+        <circle cx="320" cy="320" r="215" fill="none" stroke="rgba(253,224,71,0.22)" stroke-width="2" stroke-dasharray="6 8" />
+        <line x1="320" y1="320" x2="320" y2="105" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="524" y2="254" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="446" y2="494" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="194" y2="494" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="320" y1="320" x2="116" y2="254" stroke="url(#stemGlow)" stroke-width="3.5" stroke-linecap="round" />
+      </svg>
+
+      <!-- CENTER PISTIL: FULL "STEAM" -->
+      <button id="btnSteamCenter" type="button" data-branch="STEAM"
+        class="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-500 text-slate-950 border-4 border-white shadow-[0_0_50px_rgba(251,191,36,0.65)] hover:scale-105 transition flex flex-col items-center justify-center p-2 cursor-pointer">
+        <span class="text-2xl sm:text-3xl leading-none">🌻</span>
+        <span class="text-xl sm:text-2xl font-black tracking-wider mt-1">STEAM</span>
+        <span class="text-[10px] sm:text-xs font-extrabold uppercase opacity-85">Nhụy hoa · Tổng quan</span>
+        <span id="badgeImgSTEAM" class="hidden mt-1 px-2 py-0.5 rounded-full bg-emerald-800 text-white text-[9px] font-black">✓ Đã gắn hình</span>
+      </button>
+
+      <!-- 5 OUTER BLOSSOM SATELLITES (S - T - E - A - M) -->
+      <div id="steamPetalsContainer" class="absolute inset-0 pointer-events-none"></div>
+    </div>
+
+    <!-- Bottom Hint Strip -->
+    <div class="shrink-0 text-center pb-3 px-4 text-xs text-emerald-200/90 font-semibold">
+      Bấm vào nhụy hoa <strong>STEAM</strong> hoặc bất kỳ bông hoa <strong>S · T · E · A · M</strong> nào xung quanh để chiếu hình toàn màn hình.
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN STEAM BRANCH IMAGE VIEWER (100% FULLSCREEN + 1 BACK BUTTON) -->
+  <div id="steamImgViewer" class="fixed inset-0 z-[60] hidden bg-black flex-col items-center justify-center">
+    <button id="btnBackToFlower" type="button"
+      class="fixed top-4 left-4 z-[65] px-4 py-2.5 rounded-full bg-slate-950/75 hover:bg-amber-400 text-white hover:text-slate-950 border border-white/30 text-xs sm:text-sm font-black backdrop-blur-md shadow-xl transition">
+      ← Quay về bông hoa STEAM
+    </button>
+    <img id="steamFullImgEl" src="" alt="Hình ý nghĩa STEAM" class="hidden w-screen h-screen object-contain bg-black" />
+    <!-- Fallback rich card if teacher hasn't attached custom image yet -->
+    <div id="steamFallbackCard" class="hidden max-w-xl w-full mx-4 rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 border-2 border-amber-400 p-8 text-center text-white space-y-4 shadow-2xl">
+      <div id="steamFbBadge" class="w-20 h-20 mx-auto rounded-3xl bg-amber-400 text-slate-950 font-black text-4xl flex items-center justify-center shadow-lg">S</div>
+      <h3 id="steamFbTitle" class="text-2xl sm:text-3xl font-black text-amber-300"></h3>
+      <p id="steamFbDesc" class="text-sm sm:text-base text-emerald-100 leading-relaxed"></p>
+      <p class="text-xs text-slate-400 pt-2 border-t border-white/15">Thầy bật chế độ Admin (bấm 5 lần chữ STEAM) rồi chọn <strong>⚙️ Chèn 6 Hình STEAM</strong> để gắn hình riêng cho nhánh này.</p>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL: ATTACH 6 IMAGES (STEAM CENTER + S, T, E, A, M) -->
+  <div id="steamAdminModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 relative border-2 border-emerald-700 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-black uppercase text-emerald-700">Tài khoản Admin · Tự tải lên Drive thầy (STEAM_6_Hinh) &amp; ghi vào Sheet</div>
+          <h3 class="text-lg font-black text-slate-900">⚙️ Chèn 6 Hình Ý Nghĩa STEAM (Nhụy + 5 Bông Hoa)</h3>
+        </div>
+        <button id="btnCloseSteamAdmin" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg">×</button>
+      </div>
+      <p class="text-xs text-slate-500">Thầy có thể chọn ảnh trực tiếp từ máy tính hoặc dán link ảnh Google Drive công khai cho từng nhánh:</p>
+      <div id="steamAdminSlots" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+        <button id="btnClearAllSteamImgs" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold">Xóa hết 6 hình</button>
+        <button id="btnSaveSteamAdmin" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-black shadow">💾 Lưu 6 Hình STEAM</button>
+      </div>
+    </div>
   </div>
 
   <!-- LIGHTBOX MODAL -->
@@ -1289,6 +1526,9 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!document.getElementById("cinemaVideoModal").classList.contains("hidden")) { closeCinemaVideo(); return; }
+      if (!document.getElementById("introStageModal").classList.contains("hidden")) { closeIntroStage(); return; }
+      if (!document.getElementById("steamImgViewer").classList.contains("hidden")) { closeSteamImgViewer(); return; }
+      if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) { closeSteamFlowerModal(); return; }
       if (!document.getElementById("stageOverlay").classList.contains("hidden")) { closeStageOverlay(); return; }
       if (!document.getElementById("artExpModal").classList.contains("hidden")) {
         document.getElementById("btnCloseArtExp").click(); return;
@@ -1301,19 +1541,25 @@
       }
     });
 
-    // 5-Step Lesson Flow Buttons
+    // 6-Step Horizontal Lesson Flow Buttons
     document.querySelectorAll(".flow-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const f = btn.dataset.flow;
-        if (f === "video") {
-          if (cinemaVideos.length) playCinemaVideo(0);
-          else document.getElementById("quickVideoPicker").click();
-        } else if (f === "festival11") {
-          openStageOverlay(MODULE_LINKS.video, "🌸 Trình Chiếu Video & 11 Chương Trình Festival Hoa XI");
-        } else if (f === "chatbot") {
-          openStageOverlay(MODULE_LINKS.chatbot, "🤖 Chatbot AI & Đố Vui 12 Câu — Festival Hoa Đà Lạt XI");
-        } else if (f === "groups") {
+        if (f === "moman") {
+          if (cinemaVideos.length) {
+            playCinemaVideo(0);
+          } else {
+            const c = document.getElementById("openingCurtain");
+            c.classList.remove("hidden", "curtain-closing");
+          }
+        } else if (f === "gioithieu") {
+          openIntroStage();
+        } else if (f === "ynghiasteam") {
+          openSteamFlowerModal();
+        } else if (f === "gioithieuto") {
           document.getElementById("sec-4to").scrollIntoView({ behavior: "smooth" });
+        } else if (f === "trienlam") {
+          openArtExperience({ name: "Lớp 11A4", transform: "Triển Lãm Tranh & 3D", event: "Festival Hoa Đà Lạt XI" });
         } else if (f === "kpi") {
           openStageOverlay(MODULE_LINKS.kpi, "🏆 Bảng Tổng Hợp KPI 4 Tổ & Quỹ Điểm 95%");
         }
@@ -1370,7 +1616,7 @@
       if (!area) return;
       heading.textContent = `📌 Hình Ảnh, Nội Dung & Slide Của ${g.name} (Tab Noi_Dung_To_${groupId + 1})`;
 
-      const items = (Array.isArray(liveGroupContent[key]) ? liveGroupContent[key] : []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto");
+      const items = (Array.isArray(liveGroupContent[key]) ? liveGroupContent[key] : []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto").sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
       if (!items.length) {
         area.innerHTML = `
           <div class="rounded-2xl bg-white border border-dashed border-slate-300 p-5 text-center space-y-1.5">
@@ -1478,6 +1724,22 @@
               renderGroupSheetContent(activeGroupId);
             }
           }
+          if (data.steamImages && typeof data.steamImages === "object") {
+            let changed = false;
+            ["STEAM", "S", "T", "E", "A", "M"].forEach(k => {
+              if (data.steamImages[k] && data.steamImages[k] !== steamBranchImages[k]) {
+                steamBranchImages[k] = data.steamImages[k];
+                changed = true;
+              }
+            });
+            if (changed) {
+              saveSteamBranchImages();
+              if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) {
+                renderSteamPetals();
+                document.getElementById("steamOrbitArena").classList.add("flower-bloomed");
+              }
+            }
+          }
           if (manual) showToast("Đã tải dữ liệu mới nhất từ Google Sheet!");
         }
       } catch (e) {
@@ -1498,20 +1760,33 @@
 
     function renderLeaderExistingList() {
       const gNum = activeGroupId + 1;
-      const items = (liveGroupContent["to" + gNum] || []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto");
+      const items = (liveGroupContent["to" + gNum] || [])
+        .filter(it => (it.type || "").toLowerCase() !== "cauhinhto")
+        .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+
+      const orderInp = document.getElementById("ldrOrderInput");
+      if (orderInp) orderInp.value = items.length + 1;
+
       const box = document.getElementById("leaderExistingList");
       if (!items.length) {
         box.innerHTML = `<div class="text-[11px] text-slate-400 italic">Chưa có bài đăng nào.</div>`;
         return;
       }
       box.innerHTML = items.map((it, idx) => `
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <div class="min-w-0 truncate"><span class="font-extrabold text-emerald-800">[${escHtml(it.type)}]</span> ${escHtml(it.title)}</div>
-          <button type="button" data-del-row="${it.rowIndex || ""}" data-del-idx="${idx}" class="btn-ldr-del shrink-0 px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">Ẩn</button>
+        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="min-w-0 truncate">
+            <span class="inline-block w-5 text-center font-black text-amber-700">#${idx + 1}</span>
+            <span class="font-extrabold text-emerald-800">[${escHtml(it.type)}]</span> ${escHtml(it.title)}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-move="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="btn-ldr-move px-1.5 py-0.5 rounded-lg bg-slate-200 hover:bg-emerald-200 disabled:opacity-35 text-slate-800 text-[11px] font-black" title="Đưa lên trên">↑</button>
+            <button type="button" data-move="${idx}" data-dir="1" ${idx === items.length - 1 ? "disabled" : ""} class="btn-ldr-move px-1.5 py-0.5 rounded-lg bg-slate-200 hover:bg-emerald-200 disabled:opacity-35 text-slate-800 text-[11px] font-black" title="Đưa xuống dưới">↓</button>
+            <button type="button" data-del-row="${it.rowIndex || ""}" class="btn-ldr-del px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold">Ẩn</button>
+          </div>
         </div>
       `).join("");
 
-      box.querySelectorAll(".btn-ldr-del").forEach(btn => {
+      box.querySelectorAll(".btn-ldr-move").forEach(btn => {
         btn.addEventListener("click", async () => {
           const pin = document.getElementById("ldrPinInput").value.trim();
           const err = document.getElementById("ldrPinErr");
@@ -1521,8 +1796,47 @@
             return;
           }
           err.classList.add("hidden");
+          const i = Number(btn.dataset.move);
+          const dir = Number(btn.dataset.dir);
+          const j = i + dir;
+          if (j < 0 || j >= items.length) return;
+          // Swap in array & reassign clean sequential orders 1..N
+          const tmp = items[i];
+          items[i] = items[j];
+          items[j] = tmp;
+          const ordersPayload = [];
+          items.forEach((item, pos) => {
+            item.order = pos + 1;
+            if (item.rowIndex >= 2) ordersPayload.push({ rowIndex: item.rowIndex, order: pos + 1 });
+          });
+          renderLeaderExistingList();
+          renderGroupSheetContent(activeGroupId);
+          if (ordersPayload.length) {
+            try {
+              await fetch(KPI_API_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify({ action: "reorderGroupContent", groupIndex: gNum, pin, orders: ordersPayload })
+              });
+              showToast("✅ Đã cập nhật thứ tự hiển thị lên Sheet!");
+            } catch (e) {}
+          }
+        });
+      });
+
+      box.querySelectorAll(".btn-ldr-del").forEach((btn, idxPos) => {
+        btn.addEventListener("click", async () => {
+          const pin = document.getElementById("ldrPinInput").value.trim();
+          const err = document.getElementById("ldrPinErr");
+          if (!verifyClientPin(gNum, pin)) {
+            err.classList.remove("hidden");
+            document.getElementById("ldrPinInput").focus();
+            return;
+          }
+          err.classList.add("hidden");
+          const targetItem = items[idxPos];
           const rowIndex = Number(btn.dataset.delRow);
-          const delIdx = Number(btn.dataset.delIdx);
           if (rowIndex >= 2) {
             try {
               await fetch(KPI_API_URL, {
@@ -1533,7 +1847,7 @@
               });
             } catch (e) {}
           }
-          liveGroupContent["to" + gNum].splice(delIdx, 1);
+          liveGroupContent["to" + gNum] = (liveGroupContent["to" + gNum] || []).filter(x => x !== targetItem);
           renderLeaderExistingList();
           renderGroupSheetContent(activeGroupId);
           showToast("Đã ẩn mục vừa chọn khỏi Trang Chủ Tổ!");
@@ -1583,6 +1897,86 @@
       m.classList.add("flex");
     });
 
+    // Helper: read file as base64 (auto-compress large images so upload to Google Drive is fast & crisp)
+    function prepareUploadFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.size > 15 * 1024 * 1024) {
+          return reject(new Error("File vượt quá 15 MB — vui lòng nén nhẹ hơn hoặc dán link Google Slides/Canva."));
+        }
+        if (file.type.startsWith("image/") && file.size > 600 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1600;
+              let w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+              const cv = document.createElement("canvas");
+              cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              const dataUrl = cv.toDataURL("image/jpeg", 0.85);
+              resolve({
+                fileName: file.name.replace(/\.[^.]+$/, "") + ".jpg",
+                mimeType: "image/jpeg",
+                base64Data: dataUrl.split(",")[1],
+                previewUrl: dataUrl
+              });
+            };
+            img.onerror = () => reject(new Error("Không đọc được file ảnh."));
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || "");
+            resolve({
+              fileName: file.name,
+              mimeType: file.type || "application/octet-stream",
+              base64Data: dataUrl.split(",")[1] || "",
+              previewUrl: file.type.startsWith("image/") ? dataUrl : ""
+            });
+          };
+          reader.onerror = () => reject(new Error("Không đọc được file."));
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    let pendingAvatarFile = null;
+    let pendingPostFile = null;
+
+    document.getElementById("ldrAvatarFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      pendingAvatarFile = f || null;
+      const st = document.getElementById("ldrAvatarFileStatus");
+      if (f) {
+        st.textContent = `✓ Đã chọn ảnh: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB) — sẽ tự tải lên Drive khi bấm Lưu`;
+        st.classList.remove("hidden");
+      } else {
+        st.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("ldrPostFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      pendingPostFile = f || null;
+      const st = document.getElementById("ldrPostFileStatus");
+      if (f) {
+        st.textContent = `✓ Đã chọn: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+        if (f.type === "application/pdf" || /\.pptx?$/i.test(f.name)) {
+          const slideRadio = document.querySelector('input[name="ldrType"][value="Slide"]');
+          if (slideRadio) slideRadio.checked = true;
+        } else if (f.type.startsWith("image/")) {
+          const imgRadio = document.querySelector('input[name="ldrType"][value="Anh"]');
+          if (imgRadio) imgRadio.checked = true;
+        }
+      } else {
+        st.textContent = "Chưa chọn file (tối đa ~12 MB)";
+      }
+    });
+
     document.getElementById("leaderProfileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gNum = activeGroupId + 1;
@@ -1609,48 +2003,54 @@
 
       const btn = document.getElementById("btnSaveLeaderProfile");
       btn.disabled = true;
-      btn.textContent = "⏳ Đang lưu giao diện tổ...";
+      btn.textContent = pendingAvatarFile ? "⏳ Đang tải ảnh lên Google Drive & lưu..." : "⏳ Đang lưu giao diện tổ...";
       try {
         const descJson = JSON.stringify(payloadObj);
+        const postBody = {
+          action: "addGroupContent",
+          groupIndex: gNum,
+          pin,
+          type: "CauHinhTo",
+          title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
+          desc: descJson,
+          url: avatarUrl
+        };
+        let optimisticUrl = avatarUrl;
+        if (pendingAvatarFile) {
+          const up = await prepareUploadFile(pendingAvatarFile);
+          postBody.fileName = `Avatar_To${gNum}_${up.fileName}`;
+          postBody.mimeType = up.mimeType;
+          postBody.base64Data = up.base64Data;
+          optimisticUrl = up.previewUrl || avatarUrl;
+        }
         await fetch(KPI_API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "addGroupContent",
-            groupIndex: gNum,
-            pin,
-            type: "CauHinhTo",
-            title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
-            desc: descJson,
-            url: avatarUrl
-          })
+          body: JSON.stringify(postBody)
         });
-        // Optimistic update immediately on screen
         liveGroupContent["to" + gNum].push({
           rowIndex: 0,
           type: "CauHinhTo",
           title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
           desc: descJson,
-          url: avatarUrl
+          url: optimisticUrl
         });
+        pendingAvatarFile = null;
+        document.getElementById("ldrAvatarFile").value = "";
+        document.getElementById("ldrAvatarFileStatus").classList.add("hidden");
         applyGroupProfileToView(activeGroupId);
         syncMainHomeGroupAvatars();
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã lưu Ảnh đại diện & 3 nội dung cho Tổ ${gNum}!`);
-        setTimeout(() => checkLiveBallots(false), 2500);
+        showToast(`✅ Đã lưu lên Drive & Sheet cho Tổ ${gNum}!`);
+        setTimeout(() => checkLiveBallots(false), 3500);
       } catch (ex) {
-        showToast("⚠️ Lỗi kết nối — vui lòng thử lại.");
+        showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
       } finally {
         btn.disabled = false;
         btn.textContent = "💾 Lưu Ảnh Đại Diện & 3 Nội Dung Tổ";
       }
-    });
-
-    document.getElementById("btnCloseLeader").addEventListener("click", () => {
-      document.getElementById("leaderModal").classList.add("hidden");
-      document.getElementById("leaderModal").classList.remove("flex");
     });
 
     document.getElementById("leaderPostForm").addEventListener("submit", async (e) => {
@@ -1675,36 +2075,49 @@
 
       const submitBtn = document.getElementById("btnSubmitLeaderPost");
       submitBtn.disabled = true;
-      submitBtn.textContent = "⏳ Đang gửi lên Trang Chủ Tổ...";
+      submitBtn.textContent = pendingPostFile ? "⏳ Đang tải file lên Google Drive thầy..." : "⏳ Đang gửi lên Trang Chủ Tổ...";
 
       try {
+        const orderNum = Math.max(1, parseInt(document.getElementById("ldrOrderInput").value, 10) || 1);
+        const postBody = {
+          action: "uploadGroupFile",
+          groupIndex: gNum,
+          pin,
+          type,
+          title,
+          desc,
+          url,
+          order: orderNum
+        };
+        let optimisticUrl = url;
+        if (pendingPostFile) {
+          const up = await prepareUploadFile(pendingPostFile);
+          postBody.fileName = `To${gNum}_${up.fileName}`;
+          postBody.mimeType = up.mimeType;
+          postBody.base64Data = up.base64Data;
+          if (up.previewUrl) optimisticUrl = up.previewUrl;
+        }
         await fetch(KPI_API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "addGroupContent",
-            groupIndex: gNum,
-            pin,
-            type,
-            title,
-            desc,
-            url
-          })
+          body: JSON.stringify(postBody)
         });
-        // Optimistic update so leader sees their post immediately
-        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url });
+        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url: optimisticUrl, order: orderNum });
         renderGroupSheetContent(activeGroupId);
         renderLeaderExistingList();
+        pendingPostFile = null;
+        document.getElementById("ldrPostFile").value = "";
+        document.getElementById("ldrPostFileStatus").textContent = "Chưa chọn file (tối đa ~12 MB)";
         document.getElementById("ldrTitleInput").value = "";
         document.getElementById("ldrDescInput").value = "";
         document.getElementById("ldrUrlInput").value = "";
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã đăng thành công lên Trang Chủ Tổ ${gNum}!`);
-        setTimeout(() => checkLiveBallots(false), 2500);
+        showToast(`✅ Đã tải file lên Drive & tự ghi link vào Sheet Tổ ${gNum}!`);
+        setTimeout(() => checkLiveBallots(false), 3800);
       } catch (ex) {
-        showToast("⚠️ Lỗi kết nối — vui lòng thử lại.");
+        showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "🚀 Đăng Lên Trang Chủ Tổ Ngay";
@@ -2115,6 +2528,376 @@
 
     document.getElementById("btnCurtainFullTv").addEventListener("click", () => {
       document.getElementById("btnFullTv").click();
+    });
+
+    // ==================== BUILT-IN INTRO STAGE (2/3 VIDEO + 1/3 11 TOPICS) ====================
+    let introTopicIdx = 0;
+    let introAutoTimer = null;
+    let introVideoObjUrl = null;
+
+    function renderIntroTopic(idx) {
+      const total = GALLERY_ITEMS.length;
+      introTopicIdx = ((idx % total) + total) % total;
+      const item = GALLERY_ITEMS[introTopicIdx];
+      const numStr = String(introTopicIdx + 1).padStart(2, "0");
+
+      document.getElementById("introTopicCounter").textContent = `CHỦ ĐỀ ${numStr} / ${total}`;
+      document.getElementById("introTopicImg").src = IMG[item.key];
+      document.getElementById("introTopicImg").alt = item.title;
+      document.getElementById("introTopicBadge").textContent = item.badge;
+      document.getElementById("introTopicTitle").textContent = `${numStr}. ${item.title}`;
+      document.getElementById("introTopicMeta").textContent = item.meta;
+
+      const dots = document.getElementById("introTopicDots");
+      dots.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = i === introTopicIdx
+          ? "py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black shadow"
+          : "py-1 rounded-lg bg-white/10 hover:bg-white/25 text-slate-300 text-[11px] font-bold transition";
+        b.textContent = String(i + 1);
+        b.addEventListener("click", () => renderIntroTopic(i));
+        dots.appendChild(b);
+      }
+    }
+
+    function stopIntroAuto() {
+      if (introAutoTimer) { clearInterval(introAutoTimer); introAutoTimer = null; }
+      const b = document.getElementById("btnIntroAuto");
+      b.textContent = "▶ Tự chuyển (5s)";
+      b.className = "px-3 py-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition";
+    }
+
+    function openIntroStage() {
+      renderIntroTopic(introTopicIdx);
+      const m = document.getElementById("introStageModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeIntroStage() {
+      stopIntroAuto();
+      const vid = document.getElementById("introVideoEl");
+      vid.pause();
+      const m = document.getElementById("introStageModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function loadIntroVideoFile(file) {
+      if (!file) return;
+      if (introVideoObjUrl) URL.revokeObjectURL(introVideoObjUrl);
+      introVideoObjUrl = URL.createObjectURL(file);
+      const vid = document.getElementById("introVideoEl");
+      document.getElementById("introVideoEmpty").classList.add("hidden");
+      vid.src = introVideoObjUrl;
+      vid.classList.remove("hidden");
+      vid.play().catch(() => {});
+      showToast("🎬 Đã nạp video giới thiệu: " + file.name);
+    }
+
+    document.getElementById("btnCloseIntroStage").addEventListener("click", closeIntroStage);
+    document.getElementById("btnIntroPrev").addEventListener("click", () => renderIntroTopic(introTopicIdx - 1));
+    document.getElementById("btnIntroNext").addEventListener("click", () => renderIntroTopic(introTopicIdx + 1));
+
+    document.getElementById("btnIntroAuto").addEventListener("click", () => {
+      if (introAutoTimer) {
+        stopIntroAuto();
+      } else {
+        const b = document.getElementById("btnIntroAuto");
+        b.textContent = "⏸ Đang tự chạy";
+        b.className = "px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition";
+        introAutoTimer = setInterval(() => renderIntroTopic(introTopicIdx + 1), 5000);
+      }
+    });
+
+    ["introVideoInput", "introVideoInputBig"].forEach(id => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) loadIntroVideoFile(e.target.files[0]);
+        e.target.value = "";
+      });
+    });
+
+    const introDrop = document.getElementById("introVideoDrop");
+    introDrop.addEventListener("dragover", (e) => e.preventDefault());
+    introDrop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) loadIntroVideoFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById("btnIntroFullTv").addEventListener("click", () => {
+      const m = document.getElementById("introStageModal");
+      if (!document.fullscreenElement) {
+        const req = m.requestFullscreen || m.webkitRequestFullscreen;
+        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (e) {} }
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("introStageModal").classList.contains("hidden")) {
+        if (e.key === "ArrowRight") { e.preventDefault(); renderIntroTopic(introTopicIdx + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); renderIntroTopic(introTopicIdx - 1); }
+      }
+    });
+
+    // ==================== SECTION 3: 5-PETAL STEAM SATELLITE FLOWER ====================
+    const STEAM_IMG_STORE_KEY = "steam_11a4_6_flower_images_v1";
+    const STEAM_BRANCHES = [
+      { key: "STEAM", label: "STEAM", vi: "Nhụy hoa · Tổng quan STEAM", desc: "Tích hợp Khoa học – Công nghệ – Kỹ thuật – Nghệ thuật – Toán học vào Festival Hoa Đà Lạt lần thứ XI.", grad: "from-amber-400 to-orange-500", angle: null },
+      { key: "S", label: "S", vi: "Science · Khoa học", desc: "Hệ sinh thái hoa Đà Lạt, nông nghiệp công nghệ cao và di sản Đô thị sáng tạo Âm nhạc UNESCO.", grad: "from-emerald-500 to-teal-600", angle: -90 },
+      { key: "T", label: "T", vi: "Technology · Công nghệ", desc: "Gameshow 3D/2D tương tác, Chatbot AI tra cứu Festival, chấm KPI QR đồng bộ & in ảnh kỷ niệm tại quầy.", grad: "from-sky-500 to-blue-600", angle: -18 },
+      { key: "E", label: "E", vi: "Engineering · Kỹ thuật", desc: "Chế tạo khuôn mẫu bìa cho giám khảo vẽ truyền thống, thiết kế gian hàng và đạo cụ trò chơi.", grad: "from-amber-400 to-yellow-500", angle: 54 },
+      { key: "A", label: "A", vi: "Art · Nghệ thuật", desc: "Sáng tác tranh triển lãm gây quỹ từ thiện, thiết kế trang phục, mũ & trình diễn lễ hội.", grad: "from-rose-500 to-pink-600", angle: 126 },
+      { key: "M", label: "M", vi: "Mathematics · Toán học", desc: "4 Phép dời hình (Tịnh tiến, Đối xứng trục, Phép quay, Đối xứng tâm) & công thức quỹ điểm 95%.", grad: "from-purple-500 to-fuchsia-600", angle: 198 }
+    ];
+
+    let steamBranchImages = { STEAM: "", S: "", T: "", E: "", A: "", M: "" };
+    try {
+      const saved = localStorage.getItem(STEAM_IMG_STORE_KEY);
+      if (saved) steamBranchImages = { ...steamBranchImages, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveSteamBranchImages() {
+      try { localStorage.setItem(STEAM_IMG_STORE_KEY, JSON.stringify(steamBranchImages)); } catch (e) {
+        showToast("⚠️ Ảnh quá nặng để lưu lâu dài — ảnh vẫn hiển thị mượt trong phiên hiện tại!");
+      }
+    }
+
+    function getOrbitRadius() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const base = Math.min(w * 0.36, h * 0.31);
+      return Math.max(118, Math.min(225, base));
+    }
+
+    function renderSteamPetals() {
+      const container = document.getElementById("steamPetalsContainer");
+      container.innerHTML = "";
+      const radius = getOrbitRadius();
+
+      // Update center badge
+      const cBadge = document.getElementById("badgeImgSTEAM");
+      if (cBadge) cBadge.classList.toggle("hidden", !steamBranchImages.STEAM);
+
+      const outer = STEAM_BRANCHES.filter(b => b.angle !== null);
+      outer.forEach((b, idx) => {
+        const rad = (b.angle * Math.PI) / 180;
+        const tx = Math.round(radius * Math.cos(rad));
+        const ty = Math.round(radius * Math.sin(rad));
+        const hasImg = Boolean(steamBranchImages[b.key]);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "satellite-node pointer-events-auto cursor-pointer flex flex-col items-center";
+        btn.style.setProperty("--tx", tx + "px");
+        btn.style.setProperty("--ty", ty + "px");
+        btn.style.transitionDelay = (idx * 85) + "ms";
+
+        btn.innerHTML = `
+          <div class="petal-ring w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br ${b.grad} border-4 border-white/90 shadow-2xl flex flex-col items-center justify-center p-2 text-center relative overflow-hidden">
+            <span class="text-lg sm:text-xl leading-none">🌸</span>
+            <span class="text-2xl sm:text-4xl font-black text-white drop-shadow leading-none mt-0.5">${b.label}</span>
+            <span class="text-[9px] sm:text-[11px] font-extrabold text-white/95 leading-tight mt-1 px-1">${b.vi.split("·")[1].trim()}</span>
+            ${hasImg ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 text-[8px] font-black">✓ Có hình</span>` : ""}
+          </div>
+        `;
+        btn.addEventListener("click", () => openSteamBranchViewer(b.key));
+        container.appendChild(btn);
+      });
+    }
+
+    function openSteamFlowerModal() {
+      renderSteamPetals();
+      const m = document.getElementById("steamFlowerModal");
+      const arena = document.getElementById("steamOrbitArena");
+      arena.classList.remove("flower-bloomed");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      // Trigger staggered blooming animation outward from center
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          arena.classList.add("flower-bloomed");
+        });
+      });
+    }
+
+    function closeSteamFlowerModal() {
+      const m = document.getElementById("steamFlowerModal");
+      document.getElementById("steamOrbitArena").classList.remove("flower-bloomed");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openSteamBranchViewer(branchKey) {
+      const info = STEAM_BRANCHES.find(b => b.key === branchKey) || STEAM_BRANCHES[0];
+      const rawUrl = (steamBranchImages[branchKey] || "").trim();
+      const viewer = document.getElementById("steamImgViewer");
+      const imgEl = document.getElementById("steamFullImgEl");
+      const fbCard = document.getElementById("steamFallbackCard");
+
+      if (rawUrl) {
+        imgEl.src = rawUrl.startsWith("data:") || rawUrl.startsWith("blob:") ? rawUrl : normalizeImageUrl(rawUrl);
+        imgEl.classList.remove("hidden");
+        fbCard.classList.add("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        imgEl.src = "";
+        document.getElementById("steamFbBadge").textContent = info.label;
+        document.getElementById("steamFbTitle").textContent = info.vi;
+        document.getElementById("steamFbDesc").textContent = info.desc;
+        fbCard.classList.remove("hidden");
+      }
+
+      viewer.classList.remove("hidden");
+      viewer.classList.add("flex");
+    }
+
+    function closeSteamImgViewer() {
+      const viewer = document.getElementById("steamImgViewer");
+      viewer.classList.add("hidden");
+      viewer.classList.remove("flex");
+    }
+
+    document.getElementById("btnSteamCenter").addEventListener("click", () => openSteamBranchViewer("STEAM"));
+    document.getElementById("btnCloseSteamFlower").addEventListener("click", closeSteamFlowerModal);
+    document.getElementById("btnBackToFlower").addEventListener("click", closeSteamImgViewer);
+    document.getElementById("btnSteamFlowerFs").addEventListener("click", () => {
+      const m = document.getElementById("steamFlowerModal");
+      if (!document.fullscreenElement) {
+        const req = m.requestFullscreen || m.webkitRequestFullscreen;
+        if (req) { try { const p = req.call(m); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (e) {} }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!document.getElementById("steamFlowerModal").classList.contains("hidden")) {
+        renderSteamPetals();
+        document.getElementById("steamOrbitArena").classList.add("flower-bloomed");
+      }
+    });
+
+    // Admin 6-image uploader modal
+    function compressFileToDataUrl(file, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          try { cb(cv.toDataURL("image/jpeg", 0.82)); } catch (e) { cb(URL.createObjectURL(file)); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSteamAdminSlots() {
+      const box = document.getElementById("steamAdminSlots");
+      box.innerHTML = "";
+      STEAM_BRANCHES.forEach(b => {
+        const cur = steamBranchImages[b.key] || "";
+        const isUrl = cur && !cur.startsWith("data:") && !cur.startsWith("blob:");
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-900">🌸 ${b.label} — ${b.vi.split("·")[1] ? b.vi.split("·")[1].trim() : b.vi}</span>
+            <span class="text-[10px] font-extrabold ${cur ? "text-emerald-700" : "text-slate-400"}">${cur ? "✓ Đã có hình" : "Chưa gắn"}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold shrink-0">
+              📂 Chọn ảnh
+              <input type="file" accept="image/*" data-sfile="${b.key}" class="hidden" />
+            </label>
+            <input type="url" data-surl="${b.key}" value="${isUrl ? escHtml(cur) : ""}" placeholder="Hoặc dán link ảnh Drive..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] outline-none" />
+          </div>
+        `;
+        box.appendChild(card);
+      });
+
+      box.querySelectorAll("[data-sfile]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          const k = inp.dataset.sfile;
+          showToast(`⏳ Đang tải hình nhánh ${k} lên Google Drive thầy...`);
+          try {
+            const up = await prepareUploadFile(f);
+            steamBranchImages[k] = up.previewUrl || "";
+            saveSteamBranchImages();
+            renderSteamAdminSlots();
+            renderSteamPetals();
+            await fetch(KPI_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({
+                action: "saveSteamImage",
+                pin: ADMIN_PIN_CLIENT,
+                branch: k,
+                fileName: `STEAM_${k}_${up.fileName}`,
+                mimeType: up.mimeType,
+                base64Data: up.base64Data
+              })
+            });
+            showToast(`✅ Đã tải hình nhánh ${k} lên Drive (STEAM_6_Hinh) & ghi link vào Sheet!`);
+            setTimeout(() => checkLiveBallots(false), 3500);
+          } catch (ex) {
+            showToast("⚠️ " + (ex.message || "Lỗi tải ảnh lên Drive."));
+          }
+        });
+      });
+    }
+
+    document.getElementById("btnOpenSteamImgAdmin").addEventListener("click", () => {
+      renderSteamAdminSlots();
+      const m = document.getElementById("steamAdminModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    document.getElementById("btnCloseSteamAdmin").addEventListener("click", () => {
+      document.getElementById("steamAdminModal").classList.add("hidden");
+      document.getElementById("steamAdminModal").classList.remove("flex");
+    });
+    document.getElementById("btnSaveSteamAdmin").addEventListener("click", async () => {
+      const urlSaves = [];
+      document.querySelectorAll("#steamAdminSlots [data-surl]").forEach(inp => {
+        const k = inp.dataset.surl;
+        const v = inp.value.trim();
+        if (v && v !== steamBranchImages[k]) {
+          steamBranchImages[k] = v;
+          urlSaves.push(fetch(KPI_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "saveSteamImage", pin: ADMIN_PIN_CLIENT, branch: k, url: v })
+          }).catch(() => {}));
+        }
+      });
+      saveSteamBranchImages();
+      renderSteamPetals();
+      document.getElementById("steamAdminModal").classList.add("hidden");
+      document.getElementById("steamAdminModal").classList.remove("flex");
+      if (urlSaves.length) await Promise.all(urlSaves);
+      showToast("✅ Đã lưu & đồng bộ 6 hình Ý nghĩa STEAM lên Sheet!");
+    });
+    document.getElementById("btnClearAllSteamImgs").addEventListener("click", () => {
+      steamBranchImages = { STEAM: "", S: "", T: "", E: "", A: "", M: "" };
+      saveSteamBranchImages();
+      renderSteamAdminSlots();
+      renderSteamPetals();
+      showToast("Đã xóa 6 hình STEAM.");
     });
 
     // Fullscreen TV
