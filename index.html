@@ -74,7 +74,7 @@
     }
     .flower-stage {
       background:
-        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.20) 0%, rgba(20, 83, 45, 0.92) 48%, rgba(15, 23, 42, 0.98) 100%);
+        radial-gradient(circle at 50% 48%, #166534 0%, #064e3b 48%, #0f172a 100%);
     }
     .satellite-node {
       position: absolute;
@@ -333,7 +333,7 @@
         </div>
 
         <!-- Pre-loaded Local Video Playlist Strip (appears immediately when teacher loads 1+ videos from PC) -->
-        <div id="loadedVideosBar" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <div id="loadedVideosBar" class="admin-only hidden pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-black text-rose-700 uppercase">🎬 Video đã nạp sẵn:</span>
           <div id="loadedVideosList" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
@@ -954,7 +954,6 @@
         <span class="text-2xl sm:text-3xl leading-none">🌻</span>
         <span class="text-xl sm:text-2xl font-black tracking-wider mt-1">STEAM</span>
         <span class="text-[10px] sm:text-xs font-extrabold uppercase opacity-85">Nhụy hoa · Tổng quan</span>
-        <span id="badgeImgSTEAM" class="admin-only hidden mt-1 px-2 py-0.5 rounded-full bg-emerald-800 text-white text-[9px] font-black">✓ Đã gắn hình</span>
       </button>
 
       <!-- 5 OUTER BLOSSOM SATELLITES (S - T - E - A - M) -->
@@ -1636,7 +1635,7 @@
       const area = document.getElementById("grpSheetContentArea");
       const heading = document.getElementById("grpSheetHeading");
       if (!area) return;
-      heading.textContent = `📌 Hình Ảnh, Nội Dung & Slide Của ${g.name} (Tab Noi_Dung_To_${groupId + 1})`;
+      heading.innerHTML = `📌 Hình Ảnh, Nội Dung &amp; Slide Của ${g.name} <span class="admin-only text-xs font-bold text-emerald-700">(Tab Noi_Dung_To_${groupId + 1})</span>`;
 
       const items = (Array.isArray(liveGroupContent[key]) ? liveGroupContent[key] : []).filter(it => (it.type || "").toLowerCase() !== "cauhinhto").sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
       if (!items.length) {
@@ -1683,8 +1682,8 @@
                 <img src="${escHtml(imgSrc)}" alt="${escHtml(it.title)}" class="img-zoom w-full h-full object-cover" />
               </div>
               <div class="p-3 space-y-1">
-                <div class="text-xs sm:text-sm font-extrabold text-slate-900">${escHtml(it.title || "Hình ảnh " + g.name)}</div>
-                ${it.desc ? `<p class="text-[11px] text-slate-500 leading-snug">${escHtml(it.desc)}</p>` : ""}
+                <div class="admin-only text-[11px] font-bold text-emerald-700">${escHtml(it.title || "")}</div>
+                ${it.desc ? `<p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${escHtml(it.desc)}</p>` : ""}
               </div>
             </div>
           `;
@@ -1700,9 +1699,8 @@
             <div class="rounded-3xl bg-white border-2 border-amber-200 overflow-hidden shadow-sm">
               <div class="px-4 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="text-[10px] font-black uppercase text-amber-800">📊 Slide Thuyết Trình · ${g.name}</div>
-                  <div class="text-sm font-black text-slate-900">${escHtml(it.title || "Bài trình chiếu " + g.name)}</div>
-                  ${it.desc ? `<div class="text-xs text-slate-600">${escHtml(it.desc)}</div>` : ""}
+                  <div class="admin-only text-[10px] font-black uppercase text-amber-800">📊 ${escHtml(it.title || "Slide " + g.name)}</div>
+                  ${it.desc ? `<div class="text-sm font-extrabold text-slate-900">${escHtml(it.desc)}</div>` : `<div class="text-sm font-extrabold text-slate-900">Bài trình chiếu ${g.name}</div>`}
                 </div>
                 ${it.url ? `<a href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shrink-0">Mở toàn màn hình ↗</a>` : ""}
               </div>
@@ -2701,9 +2699,7 @@
       container.innerHTML = "";
       const radius = getOrbitRadius();
 
-      // Update center badge
-      const cBadge = document.getElementById("badgeImgSTEAM");
-      if (cBadge) cBadge.classList.toggle("hidden", !steamBranchImages.STEAM);
+
 
       const outer = STEAM_BRANCHES.filter(b => b.angle !== null);
       outer.forEach((b, idx) => {
@@ -2724,7 +2720,6 @@
             <span class="text-lg sm:text-xl leading-none">🌸</span>
             <span class="text-2xl sm:text-4xl font-black text-white drop-shadow leading-none mt-0.5">${b.label}</span>
             <span class="text-[9px] sm:text-[11px] font-extrabold text-white/95 leading-tight mt-1 px-1">${b.vi.split("·")[1].trim()}</span>
-            ${hasImg ? `<span class="admin-only mt-0.5 px-1.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 text-[8px] font-black">✓ Có hình</span>` : ""}
           </div>
         `;
         btn.addEventListener("click", () => openSteamBranchViewer(b.key));
