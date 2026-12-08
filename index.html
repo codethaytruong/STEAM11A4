@@ -2027,14 +2027,55 @@
       });
     }
 
+    async function postToSheetApi(payload) {
+      try {
+        const res = await fetch(KPI_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const txt = await res.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Apps Script từ chối yêu cầu");
+        }
+        if (data && data.ok === true) {
+          return { verified: true, data };
+        }
+        throw new Error("Apps Script trả về HTML lỗi (kiểm tra quyền Google Drive hoặc chọn Phiên bản mới khi Deploy).");
+      } catch (err) {
+        // Fallback for strict file:// origin CORS only when network itself threw TypeError
+        if (err instanceof TypeError && window.location.protocol === "file:") {
+          await fetch(KPI_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          return { verified: false, data: null };
+        }
+        throw err;
+      }
+    }
+
+    let appsScriptHas2Way = null;
+
     async function checkLiveBallots(manual = false) {
       const pill = document.getElementById("liveBallotPill");
       try {
-        const res = await fetch(KPI_API_URL);
+        const res = await fetch(KPI_API_URL + "?t=" + Date.now());
         const data = await res.json();
         if (data && data.ok) {
+          appsScriptHas2Way = Boolean(data.groupContent && typeof data.groupContent === "object");
           if (Array.isArray(data.ballots)) {
-            pill.textContent = `🟢 Đã nhận ${data.ballots.length} phiếu Giám khảo`;
+            pill.textContent = appsScriptHas2Way
+              ? `🟢 Đã nhận ${data.ballots.length} phiếu GK · Đồng bộ 2 chiều OK`
+              : `🟡 ${data.ballots.length} phiếu GK (Apps Script đang chạy bản cũ)`;
+          }
+          if (!appsScriptHas2Way && manual) {
+            showToast("⚠️ Link /exec vẫn đang chạy Apps Script bản cũ — thầy vào Quản lý triển khai → Chỉnh sửa → Phiên bản mới nhé!");
           }
           if (data.groupContent && typeof data.groupContent === "object") {
             liveGroupContent = {
@@ -2138,12 +2179,7 @@
           renderGroupSheetContent(activeGroupId);
           if (ordersPayload.length) {
             try {
-              await fetch(KPI_API_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify({ action: "reorderGroupContent", groupIndex: gNum, pin, orders: ordersPayload })
-              });
+              await postToSheetApi({ action: "reorderGroupContent", groupIndex: gNum, pin, orders: ordersPayload });
               showToast("✅ Đã cập nhật thứ tự hiển thị lên Sheet!");
             } catch (e) {}
           }
@@ -2164,12 +2200,7 @@
           const rowIndex = Number(btn.dataset.delRow);
           if (rowIndex >= 2) {
             try {
-              await fetch(KPI_API_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain" },
-                body: JSON.stringify({ action: "deleteGroupContent", groupIndex: gNum, rowIndex, pin })
-              });
+              await postToSheetApi({ action: "deleteGroupContent", groupIndex: gNum, rowIndex, pin });
             } catch (e) {}
           }
           liveGroupContent["to" + gNum] = (liveGroupContent["to" + gNum] || []).filter(x => x !== targetItem);
@@ -2358,18 +2389,14 @@
           postBody.base64Data = up.base64Data;
           optimisticUrl = up.previewUrl || avatarUrl;
         }
-        await fetch(KPI_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify(postBody)
-        });
+        const postRes = await postToSheetApi(postBody);
+        const savedUrl = (postRes && postRes.data && postRes.data.url) ? postRes.data.url : optimisticUrl;
         liveGroupContent["to" + gNum].push({
           rowIndex: 0,
           type: "CauHinhTo",
           title: "Cập nhật Ảnh đại diện & 3 thẻ nội dung",
           desc: descJson,
-          url: optimisticUrl
+          url: savedUrl
         });
         pendingAvatarFile = null;
         document.getElementById("ldrAvatarFile").value = "";
@@ -2432,13 +2459,9 @@
           postBody.base64Data = up.base64Data;
           if (up.previewUrl) optimisticUrl = up.previewUrl;
         }
-        await fetch(KPI_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify(postBody)
-        });
-        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url: optimisticUrl, order: orderNum });
+        const postRes = await postToSheetApi(postBody);
+        const savedUrl = (postRes && postRes.data && postRes.data.url) ? postRes.data.url : optimisticUrl;
+        liveGroupContent["to" + gNum].push({ rowIndex: 0, type, title, desc, url: savedUrl, order: orderNum });
         renderGroupSheetContent(activeGroupId);
         renderLeaderExistingList();
         pendingPostFile = null;
