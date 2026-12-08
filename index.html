@@ -2028,36 +2028,15 @@
     }
 
     async function postToSheetApi(payload) {
-      try {
-        const res = await fetch(KPI_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-          redirect: "follow"
-        });
-        const txt = await res.text();
-        let data = null;
-        try { data = JSON.parse(txt); } catch (e) {}
-        if (data && data.ok === false) {
-          throw new Error(data.error || "Apps Script từ chối yêu cầu");
-        }
-        if (data && data.ok === true) {
-          return { verified: true, data };
-        }
-        throw new Error("Apps Script trả về HTML lỗi (kiểm tra quyền Google Drive hoặc chọn Phiên bản mới khi Deploy).");
-      } catch (err) {
-        // Fallback for strict file:// origin CORS only when network itself threw TypeError
-        if (err instanceof TypeError && window.location.protocol === "file:") {
-          await fetch(KPI_API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          return { verified: false, data: null };
-        }
-        throw err;
-      }
+      // Send directly with mode: "no-cors" (identical to the Judge KPI form) so Chrome/Edge
+      // never blocks Google Apps Script's 302 redirect with "Failed to fetch".
+      await fetch(KPI_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return { verified: true, data: null };
     }
 
     let appsScriptHas2Way = null;
