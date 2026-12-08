@@ -166,9 +166,12 @@
 
       <!-- ADMIN-ONLY MEDIA SETUP BAR ON CURTAIN (Hidden until 5 taps on STEAM!) -->
       <div class="admin-only max-w-xl mx-auto mt-4 rounded-2xl bg-slate-950/75 border border-amber-400/50 p-4 backdrop-blur-md space-y-3 text-left">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-xs font-black text-amber-300 uppercase">⚙️ Khu Vực Admin — Chèn Bài Hát &amp; Video Mở Màn</span>
-          <button id="btnCurtainHideAdmin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">🔒 Ẩn Admin</button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnClearSavedMedia" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/20 text-slate-200 text-[11px] font-bold">🗑️ Xóa nhớ media</button>
+            <button id="btnCurtainHideAdmin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">🔒 Ẩn Admin</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
@@ -1564,6 +1567,130 @@
       vid.play().catch(() => {});
     }
 
+    // ==================== PERSISTENT LOCAL MEDIA VAULT (INDEXEDDB + FILE HANDLES) ====================
+    // Remembers local video/audio files across reloads & HTML updates on the same origin (GitHub Pages / local browser)
+    const LOCAL_MEDIA_DB_NAME = "STEAM11A4_LocalMediaDB";
+    const LOCAL_MEDIA_STORE = "media";
+    const MAX_IDB_BLOB_BYTES = 180 * 1024 * 1024; // Store file directly up to 180 MB for zero-popup restore; larger uses FileSystemFileHandle
+    const pendingMediaHandles = {}; // key -> { handle, name }
+
+    function openLocalMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error("No IndexedDB")); return; }
+        const req = indexedDB.open(LOCAL_MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(LOCAL_MEDIA_STORE)) {
+            db.createObjectStore(LOCAL_MEDIA_STORE, { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalMediaSlot(key, file, handle = null) {
+      try {
+        const db = await openLocalMediaDB();
+        const storeBlob = (!handle || (file && file.size <= MAX_IDB_BLOB_BYTES)) ? file : null;
+        const record = {
+          key,
+          name: file ? file.name : (handle ? handle.name : ""),
+          handle: handle || null,
+          blob: storeBlob,
+          updatedAt: Date.now()
+        };
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(LOCAL_MEDIA_STORE, "readwrite");
+          tx.objectStore(LOCAL_MEDIA_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        delete pendingMediaHandles[key];
+      } catch (ex) {
+        // If quota exceeded with blob, retry storing handle only
+        if (handle) {
+          try {
+            const db = await openLocalMediaDB();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(LOCAL_MEDIA_STORE, "readwrite");
+              tx.objectStore(LOCAL_MEDIA_STORE).put({ key, name: handle.name, handle, blob: null, updatedAt: Date.now() });
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+          } catch (ex2) {}
+        }
+      }
+    }
+
+    async function getAllLocalMediaSlots() {
+      try {
+        const db = await openLocalMediaDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(LOCAL_MEDIA_STORE, "readonly");
+          const req = tx.objectStore(LOCAL_MEDIA_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (ex) {
+        return [];
+      }
+    }
+
+    async function clearAllLocalMediaSlots() {
+      try {
+        const db = await openLocalMediaDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(LOCAL_MEDIA_STORE, "readwrite");
+          tx.objectStore(LOCAL_MEDIA_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (ex) {}
+    }
+
+    async function resolvePendingMediaHandle(key) {
+      const entry = pendingMediaHandles[key];
+      if (!entry || !entry.handle) return null;
+      try {
+        let perm = await entry.handle.queryPermission({ mode: "read" });
+        if (perm !== "granted") {
+          perm = await entry.handle.requestPermission({ mode: "read" });
+        }
+        if (perm !== "granted") return null;
+        const file = await entry.handle.getFile();
+        delete pendingMediaHandles[key];
+        return { file, url: URL.createObjectURL(file) };
+      } catch (ex) {
+        return null;
+      }
+    }
+
+    function bindPersistentFilePicker(inputEl, kind, onPicked) {
+      if (!inputEl) return;
+      inputEl.addEventListener("click", async (e) => {
+        if (typeof window.showOpenFilePicker !== "function" || !window.isSecureContext) return;
+        e.preventDefault();
+        try {
+          const types = kind === "video"
+            ? [{ description: "Video", accept: { "video/*": [".mp4", ".webm", ".mov", ".mkv", ".m4v"] } }]
+            : [{ description: "Audio", accept: { "audio/*": [".mp3", ".wav", ".m4a", ".ogg", ".aac"] } }];
+          const [handle] = await window.showOpenFilePicker({ multiple: false, types });
+          if (!handle) return;
+          const file = await handle.getFile();
+          onPicked(file, handle);
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      });
+      inputEl.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        onPicked(f, null);
+        e.target.value = "";
+      });
+    }
+
     // Per-group local PC Event videos + synced audio tracks (Tổ 1..4)
     const groupEventVideos = [null, null, null, null];
     const groupEventAudios = [null, null, null, null];
@@ -1573,8 +1700,8 @@
       const vidLbl = document.getElementById("lblAttachGrpVid");
       const audTag = document.getElementById("grpAudLoadedTag");
       const audLbl = document.getElementById("lblAttachGrpAud");
-      const hasVid = Boolean(groupEventVideos[gIdx]);
-      const hasAud = Boolean(groupEventAudios[gIdx]);
+      const hasVid = Boolean(groupEventVideos[gIdx] || pendingMediaHandles[`groupEventVideo_${gIdx}`]);
+      const hasAud = Boolean(groupEventAudios[gIdx] || pendingMediaHandles[`groupEventAudio_${gIdx}`]);
       if (vidTag && vidLbl) {
         vidTag.classList.toggle("hidden", !hasVid);
         vidLbl.textContent = hasVid
@@ -1589,7 +1716,15 @@
       }
     }
 
-    function playGroupEventMedia(gIdx) {
+    async function playGroupEventMedia(gIdx) {
+      if (!groupEventVideos[gIdx] && pendingMediaHandles[`groupEventVideo_${gIdx}`]) {
+        const res = await resolvePendingMediaHandle(`groupEventVideo_${gIdx}`);
+        if (res) groupEventVideos[gIdx] = res.url;
+      }
+      if (!groupEventAudios[gIdx] && pendingMediaHandles[`groupEventAudio_${gIdx}`]) {
+        const res = await resolvePendingMediaHandle(`groupEventAudio_${gIdx}`);
+        if (res) groupEventAudios[gIdx] = res.url;
+      }
       const vidUrl = groupEventVideos[gIdx];
       const audUrl = groupEventAudios[gIdx];
       if (!vidUrl) {
@@ -1626,28 +1761,26 @@
       }
     }
 
-    document.getElementById("grpGameshowVidInput").addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      if (groupEventVideos[activeGroupId]) {
-        try { URL.revokeObjectURL(groupEventVideos[activeGroupId]); } catch (ex) {}
+    bindPersistentFilePicker(document.getElementById("grpGameshowVidInput"), "video", (f, handle) => {
+      const gIdx = activeGroupId;
+      if (groupEventVideos[gIdx]) {
+        try { URL.revokeObjectURL(groupEventVideos[gIdx]); } catch (ex) {}
       }
-      groupEventVideos[activeGroupId] = URL.createObjectURL(f);
-      updateGroupVidTag(activeGroupId);
-      showToast(`🎬 Đã nạp Video Sự kiện cho Tổ ${activeGroupId + 1}!`);
-      e.target.value = "";
+      groupEventVideos[gIdx] = URL.createObjectURL(f);
+      saveLocalMediaSlot(`groupEventVideo_${gIdx}`, f, handle);
+      updateGroupVidTag(gIdx);
+      showToast(`🎬 Đã nạp & lưu nhớ Video Sự kiện Tổ ${gIdx + 1}!`);
     });
 
-    document.getElementById("grpEventAudInput").addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      if (groupEventAudios[activeGroupId]) {
-        try { URL.revokeObjectURL(groupEventAudios[activeGroupId]); } catch (ex) {}
+    bindPersistentFilePicker(document.getElementById("grpEventAudInput"), "audio", (f, handle) => {
+      const gIdx = activeGroupId;
+      if (groupEventAudios[gIdx]) {
+        try { URL.revokeObjectURL(groupEventAudios[gIdx]); } catch (ex) {}
       }
-      groupEventAudios[activeGroupId] = URL.createObjectURL(f);
-      updateGroupVidTag(activeGroupId);
-      showToast(`🎵 Đã nạp Âm thanh Sự kiện cho Tổ ${activeGroupId + 1}!`);
-      e.target.value = "";
+      groupEventAudios[gIdx] = URL.createObjectURL(f);
+      saveLocalMediaSlot(`groupEventAudio_${gIdx}`, f, handle);
+      updateGroupVidTag(gIdx);
+      showToast(`🎵 Đã nạp & lưu nhớ Âm thanh Sự kiện Tổ ${gIdx + 1}!`);
     });
 
     function closeCinemaVideo() {
@@ -2648,38 +2781,77 @@
       btn.textContent = audio.paused ? "🔇 Bật nhạc nền" : "🔊 Đang phát nhạc";
     }
 
-    document.getElementById("openingSongInput").addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      if (openingSongUrl) URL.revokeObjectURL(openingSongUrl);
-      openingSongUrl = URL.createObjectURL(f);
-      openingSongName = f.name;
+    function applyOpeningSong(url, name) {
+      if (openingSongUrl && openingSongUrl !== url) {
+        try { URL.revokeObjectURL(openingSongUrl); } catch (ex) {}
+      }
+      openingSongUrl = url;
+      openingSongName = name || "";
       const audio = document.getElementById("openingAudioEl");
       audio.src = openingSongUrl;
       updateCurtainAdminInfo();
       syncSongButtonLabel();
-      showToast("🎵 Đã nạp bài hát mở màn: " + f.name);
-      e.target.value = "";
-    });
+    }
 
-    document.getElementById("openingVideoInput").addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      if (openingVideoUrl) URL.revokeObjectURL(openingVideoUrl);
-      openingVideoUrl = URL.createObjectURL(f);
-      openingVideoName = f.name;
-      // Also register into Cinema Video playlist so teacher can replay anytime
-      cinemaVideos.unshift({ name: "Mở màn: " + f.name.replace(/\.[^.]+$/, ""), url: openingVideoUrl });
+    function applyOpeningVideo(url, name) {
+      if (openingVideoUrl && openingVideoUrl !== url) {
+        try { URL.revokeObjectURL(openingVideoUrl); } catch (ex) {}
+      }
+      openingVideoUrl = url;
+      openingVideoName = name || "";
+      const cleanName = "Mở màn: " + (name || "Video").replace(/\.[^.]+$/, "");
+      if (cinemaVideos.length && cinemaVideos[0].isOpening) {
+        cinemaVideos[0] = { name: cleanName, url: openingVideoUrl, isOpening: true };
+      } else {
+        cinemaVideos.unshift({ name: cleanName, url: openingVideoUrl, isOpening: true });
+      }
       renderLoadedVideosBar();
       updateCurtainAdminInfo();
-      showToast("🎬 Đã nạp video mở màn: " + f.name);
-      e.target.value = "";
+    }
+
+    bindPersistentFilePicker(document.getElementById("openingSongInput"), "audio", (f, handle) => {
+      const u = URL.createObjectURL(f);
+      applyOpeningSong(u, f.name);
+      saveLocalMediaSlot("openingSong", f, handle);
+      showToast("🎵 Đã nạp & lưu nhớ bài hát mở màn: " + f.name);
     });
 
-    document.getElementById("btnStartOpening").addEventListener("click", () => {
+    bindPersistentFilePicker(document.getElementById("openingVideoInput"), "video", (f, handle) => {
+      const u = URL.createObjectURL(f);
+      applyOpeningVideo(u, f.name);
+      saveLocalMediaSlot("openingVideo", f, handle);
+      showToast("🎬 Đã nạp & lưu nhớ video mở màn: " + f.name);
+    });
+
+    document.getElementById("btnClearSavedMedia").addEventListener("click", async () => {
+      await clearAllLocalMediaSlots();
+      Object.keys(pendingMediaHandles).forEach(k => delete pendingMediaHandles[k]);
+      openingSongUrl = null; openingSongName = "";
+      openingVideoUrl = null; openingVideoName = "";
+      introVideoObjUrl = null;
+      for (let i = 0; i < 4; i++) { groupEventVideos[i] = null; groupEventAudios[i] = null; }
+      const infoEl = document.getElementById("adminCurtainLoadedInfo");
+      if (infoEl) infoEl.textContent = "Đã xóa toàn bộ bộ nhớ video/nhạc đã lưu trên trình duyệt.";
+      const statusEl = document.getElementById("curtainMediaStatus");
+      if (statusEl) statusEl.textContent = "Chào mừng Quý Thầy Cô Ban Giám Khảo & các em học sinh lớp 11A4!";
+      updateGroupVidTag(activeGroupId);
+      syncSongButtonLabel();
+      showToast("🗑️ Đã xóa bộ nhớ video/âm thanh đã lưu!");
+    });
+
+    document.getElementById("btnStartOpening").addEventListener("click", async () => {
       const audio = document.getElementById("openingAudioEl");
       // Auto-hide admin controls cleanly when opening the show
       setAdminMode(false, false);
+
+      if (!openingVideoUrl && pendingMediaHandles["openingVideo"]) {
+        const res = await resolvePendingMediaHandle("openingVideo");
+        if (res) applyOpeningVideo(res.url, res.file.name);
+      }
+      if (!openingSongUrl && pendingMediaHandles["openingSong"]) {
+        const res = await resolvePendingMediaHandle("openingSong");
+        if (res) applyOpeningSong(res.url, res.file.name);
+      }
 
       if (openingVideoUrl) {
         // Play Opening Video fullscreen; pause background song while video plays so audio doesn't clash
@@ -2774,16 +2946,24 @@
       m.classList.remove("flex");
     }
 
-    function loadIntroVideoFile(file) {
-      if (!file) return;
-      if (introVideoObjUrl) URL.revokeObjectURL(introVideoObjUrl);
-      introVideoObjUrl = URL.createObjectURL(file);
+    function applyIntroVideoUrl(url, autoPlay = true) {
+      if (introVideoObjUrl && introVideoObjUrl !== url) {
+        try { URL.revokeObjectURL(introVideoObjUrl); } catch (ex) {}
+      }
+      introVideoObjUrl = url;
       const vid = document.getElementById("introVideoEl");
       document.getElementById("introVideoEmpty").classList.add("hidden");
       vid.src = introVideoObjUrl;
       vid.classList.remove("hidden");
-      vid.play().catch(() => {});
-      showToast("🎬 Đã nạp video giới thiệu: " + file.name);
+      if (autoPlay) vid.play().catch(() => {});
+    }
+
+    function loadIntroVideoFile(file, handle = null) {
+      if (!file) return;
+      const u = URL.createObjectURL(file);
+      applyIntroVideoUrl(u, true);
+      saveLocalMediaSlot("introVideo", file, handle);
+      showToast("🎬 Đã nạp & lưu nhớ video giới thiệu: " + file.name);
     }
 
     document.getElementById("btnCloseIntroStage").addEventListener("click", closeIntroStage);
@@ -2802,11 +2982,71 @@
     });
 
     ["introVideoInput", "introVideoInputBig"].forEach(id => {
-      document.getElementById(id).addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) loadIntroVideoFile(e.target.files[0]);
-        e.target.value = "";
+      bindPersistentFilePicker(document.getElementById(id), "video", (f, handle) => {
+        loadIntroVideoFile(f, handle);
       });
     });
+
+    // Also resolve pending introVideo handle when opening Mục 2
+    const _origOpenIntroStage = openIntroStage;
+    openIntroStage = async function() {
+      _origOpenIntroStage();
+      if (!introVideoObjUrl && pendingMediaHandles["introVideo"]) {
+        const res = await resolvePendingMediaHandle("introVideo");
+        if (res) applyIntroVideoUrl(res.url, false);
+      }
+    };
+
+    // Auto-restore all previously attached videos & audio on page load!
+    (async function restoreAllSavedMedia() {
+      const slots = await getAllLocalMediaSlots();
+      if (!slots || !slots.length) return;
+      let restoredCount = 0;
+
+      for (const rec of slots) {
+        let url = null;
+        let name = rec.name || "";
+        if (rec.blob) {
+          url = URL.createObjectURL(rec.blob);
+        } else if (rec.handle) {
+          try {
+            const perm = await rec.handle.queryPermission({ mode: "read" });
+            if (perm === "granted") {
+              const f = await rec.handle.getFile();
+              url = URL.createObjectURL(f);
+              name = f.name || name;
+            } else {
+              pendingMediaHandles[rec.key] = { handle: rec.handle, name };
+              restoredCount++;
+            }
+          } catch (ex) {}
+        }
+
+        if (url) {
+          restoredCount++;
+          if (rec.key === "openingSong") {
+            applyOpeningSong(url, name);
+          } else if (rec.key === "openingVideo") {
+            applyOpeningVideo(url, name);
+          } else if (rec.key === "introVideo") {
+            applyIntroVideoUrl(url, false);
+          } else if (rec.key.startsWith("groupEventVideo_")) {
+            const idx = Number(rec.key.split("_")[1]);
+            if (idx >= 0 && idx < 4) groupEventVideos[idx] = url;
+          } else if (rec.key.startsWith("groupEventAudio_")) {
+            const idx = Number(rec.key.split("_")[1]);
+            if (idx >= 0 && idx < 4) groupEventAudios[idx] = url;
+          }
+        } else if (pendingMediaHandles[rec.key]) {
+          if (rec.key === "openingSong") { openingSongName = name; updateCurtainAdminInfo(); }
+          if (rec.key === "openingVideo") { openingVideoName = name; updateCurtainAdminInfo(); }
+        }
+      }
+
+      if (restoredCount > 0) {
+        updateGroupVidTag(activeGroupId);
+      }
+    })();
 
     const introDrop = document.getElementById("introVideoDrop");
     introDrop.addEventListener("dragover", (e) => e.preventDefault());
