@@ -2028,15 +2028,36 @@
     }
 
     async function postToSheetApi(payload) {
-      // Send directly with mode: "no-cors" (identical to the Judge KPI form) so Chrome/Edge
-      // never blocks Google Apps Script's 302 redirect with "Failed to fetch".
-      await fetch(KPI_API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return { verified: true, data: null };
+      try {
+        const res = await fetch(KPI_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const txt = await res.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!data) {
+          throw new Error("Server tra ve trang loi khong phai JSON (kiem tra Deploy -> Phien ban moi).");
+        }
+        if (data.ok === false) {
+          throw new Error(data.error || "Apps Script tu choi yeu cau.");
+        }
+        return { verified: true, data };
+      } catch (err) {
+        // Fallback ONLY for strict file:// local origin where browser blocks CORS redirect
+        if (err instanceof TypeError && window.location.protocol === "file:") {
+          await fetch(KPI_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          return { verified: false, data: null };
+        }
+        throw err;
+      }
     }
 
     let appsScriptHas2Way = null;
@@ -2048,9 +2069,10 @@
         const data = await res.json();
         if (data && data.ok) {
           appsScriptHas2Way = Boolean(data.groupContent && typeof data.groupContent === "object");
+          const verTag = data.version ? ` · ${data.version}` : "";
           if (Array.isArray(data.ballots)) {
             pill.textContent = appsScriptHas2Way
-              ? `🟢 Đã nhận ${data.ballots.length} phiếu GK · Đồng bộ 2 chiều OK`
+              ? `🟢 Đã nhận ${data.ballots.length} phiếu GK · Đồng bộ 2 chiều OK${verTag}`
               : `🟡 ${data.ballots.length} phiếu GK (Apps Script đang chạy bản cũ)`;
           }
           if (!appsScriptHas2Way && manual) {
@@ -2384,7 +2406,7 @@
         syncMainHomeGroupAvatars();
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã lưu lên Drive & Sheet cho Tổ ${gNum}!`);
+        showToast(postRes && postRes.verified ? `✅ Đã ghi xác nhận lên Drive & Sheet Tổ ${gNum}!` : `⏳ Đã gửi yêu cầu cho Tổ ${gNum} — đang chờ đồng bộ lại từ Sheet...`);
         setTimeout(() => checkLiveBallots(false), 3500);
       } catch (ex) {
         showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
@@ -2451,7 +2473,7 @@
         document.getElementById("ldrUrlInput").value = "";
         document.getElementById("leaderModal").classList.add("hidden");
         document.getElementById("leaderModal").classList.remove("flex");
-        showToast(`✅ Đã tải file lên Drive & tự ghi link vào Sheet Tổ ${gNum}!`);
+        showToast(postRes && postRes.verified ? `✅ Đã tải file lên Drive & ghi xác nhận vào Sheet Tổ ${gNum}!` : `⏳ Đã gửi bài cho Tổ ${gNum} — đang chờ đồng bộ lại từ Sheet...`);
         setTimeout(() => checkLiveBallots(false), 3800);
       } catch (ex) {
         showToast("⚠️ " + (ex.message || "Lỗi kết nối — vui lòng thử lại."));
