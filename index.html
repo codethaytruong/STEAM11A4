@@ -169,6 +169,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-xs font-black text-amber-300 uppercase">⚙️ Khu Vực Admin — Chèn Bài Hát &amp; Video Mở Màn</span>
           <div class="flex items-center gap-1.5">
+            <button id="btnOpenPathMemoryCurtain" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black">📁 Nhớ đường dẫn PC</button>
             <button id="btnClearSavedMedia" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/20 text-slate-200 text-[11px] font-bold">🗑️ Xóa nhớ media</button>
             <button id="btnCurtainHideAdmin" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">🔒 Ẩn Admin</button>
           </div>
@@ -285,6 +286,9 @@
             <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Điều phối trực tiếp trên 1 cửa sổ trình duyệt · Bấm Esc để quay về Trang Chủ</span>
             <h2 class="text-base sm:text-lg font-black text-slate-900">🎯 TIẾN TRÌNH TIẾT HỌC STEAM (1 CHẠM MỞ NGAY)</h2>
           </div>
+          <button id="btnOpenPathMemory" type="button" class="admin-only hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-xs transition">
+            📁 Nhớ Đường Dẫn Máy Tính
+          </button>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
@@ -948,6 +952,101 @@
     <iframe id="stageIframe" class="flex-1 w-full h-full border-0 bg-white" allow="fullscreen; microphone; autoplay" allowfullscreen title="Nội dung trình chiếu tiết học STEAM"></iframe>
   </div>
 
+  <!-- PATH MEMORY MANAGER MODAL (GHI NHỚ ĐƯỜNG DẪN TRÊN MÁY TÍNH) -->
+  <div id="pathMemoryModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 relative border-2 border-amber-400 my-auto max-h-[92vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 shrink-0">
+        <div>
+          <div class="text-[11px] font-black uppercase tracking-wider text-emerald-700">Không bao giờ mất khi tải lại hoặc cập nhật HTML</div>
+          <h3 class="text-lg font-black text-slate-900">📁 Ghi Nhớ Đường Dẫn Video / Nhạc / Ảnh Trên Máy Tính</h3>
+        </div>
+        <button id="btnClosePathMemory" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-lg">×</button>
+      </div>
+
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-slate-700 leading-relaxed shrink-0">
+        💡 Thầy dán đường dẫn file trên máy tính (VD: <code class="bg-white px-1.5 py-0.5 rounded border">D:\STEAM\nhiemvu.mp4</code> hoặc đường dẫn tương đối <code class="bg-white px-1.5 py-0.5 rounded border">media/nhiemvu.mp4</code>). Để <strong>không bao giờ bị mất</strong> khi chạy lại hoặc sang file mới, thầy bấm <strong>💾 Tải HTML đã nhớ đường dẫn</strong> hoặc <strong>📤 Xuất JSON</strong> để lưu lại 1 file cấu hình trên máy!
+      </div>
+
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 flex flex-wrap items-center gap-2.5 text-xs shrink-0">
+        <span class="font-black text-emerald-900 shrink-0">📂 Thư mục gốc chứa media trên máy:</span>
+        <input id="pmBaseFolder" type="text" placeholder="VD: D:\STEAM\ hoặc media/" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono text-xs" />
+        <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold transition shrink-0">
+          <span>🗂️ Quét cả thư mục</span>
+          <input id="pmFolderScanInput" type="file" webkitdirectory multiple class="hidden" />
+        </label>
+      </div>
+
+      <div class="flex-1 overflow-y-auto pr-1 space-y-4 text-xs">
+        <!-- Chung -->
+        <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2.5 bg-slate-50">
+          <div class="font-black text-slate-900 uppercase">🎬 Video &amp; Nhạc Chung Tiết Học</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">🎵 Nhạc mở màn (.mp3/.wav)</label>
+              <div class="flex gap-1"><input id="pmOpeningSong" type="text" placeholder="VD: D:\STEAM\nhac_mo_man.mp3" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmOpeningSong" class="pm-quick-pick hidden" /></label></div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">🎬 Video mở màn (.mp4)</label>
+              <div class="flex gap-1"><input id="pmOpeningVideo" type="text" placeholder="VD: D:\STEAM\video_mo_man.mp4" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmOpeningVideo" class="pm-quick-pick hidden" /></label></div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">🌸 Video Giới thiệu (Mục 2)</label>
+              <div class="flex gap-1"><input id="pmIntroVideo" type="text" placeholder="VD: D:\STEAM\gioi_thieu.mp4" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmIntroVideo" class="pm-quick-pick hidden" /></label></div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">📋 Video Mục 3 (Nhiệm vụ Tổ)</label>
+              <div class="flex gap-1"><input id="pmMissionVideo" type="text" placeholder="VD: D:\STEAM\video_muc3.mp4" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmMissionVideo" class="pm-quick-pick hidden" /></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Tổ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-emerald-200 p-3.5 space-y-2 bg-emerald-50/40">
+            <div class="font-black text-emerald-900">🌿 Tổ 1 · Phép Tịnh Tiến</div>
+            <div class="flex gap-1"><input id="pmGrpVid0" type="text" placeholder="Video Sự kiện Tổ 1 (D:\STEAM\to1.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid0" class="pm-quick-pick hidden" /></label></div>
+            <div class="flex gap-1"><input id="pmGrpAud0" type="text" placeholder="Âm thanh Sự kiện Tổ 1 (nếu có)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmGrpAud0" class="pm-quick-pick hidden" /></label></div>
+            <textarea id="pmGrpDeploy0" rows="2" placeholder="Mục 1 Triển khai Tổ 1 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+            <textarea id="pmGrpTrial0" rows="2" placeholder="Mục 2 Thử nghiệm Tổ 1 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+          </div>
+          <div class="rounded-2xl border border-rose-200 p-3.5 space-y-2 bg-rose-50/40">
+            <div class="font-black text-rose-900">🌸 Tổ 2 · Đối Xứng Trục</div>
+            <div class="flex gap-1"><input id="pmGrpVid1" type="text" placeholder="Video Sự kiện Tổ 2 (D:\STEAM\to2.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid1" class="pm-quick-pick hidden" /></label></div>
+            <div class="flex gap-1"><input id="pmGrpAud1" type="text" placeholder="Âm thanh Sự kiện Tổ 2 (nếu có)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmGrpAud1" class="pm-quick-pick hidden" /></label></div>
+            <textarea id="pmGrpDeploy1" rows="2" placeholder="Mục 1 Triển khai Tổ 2 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+            <textarea id="pmGrpTrial1" rows="2" placeholder="Mục 2 Thử nghiệm Tổ 2 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+          </div>
+          <div class="rounded-2xl border border-amber-200 p-3.5 space-y-2 bg-amber-50/40">
+            <div class="font-black text-amber-900">🎡 Tổ 3 · Phép Quay</div>
+            <div class="flex gap-1"><input id="pmGrpVid2" type="text" placeholder="Video Sự kiện Tổ 3 (D:\STEAM\to3.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid2" class="pm-quick-pick hidden" /></label></div>
+            <div class="flex gap-1"><input id="pmGrpAud2" type="text" placeholder="Âm thanh Sự kiện Tổ 3 (nếu có)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmGrpAud2" class="pm-quick-pick hidden" /></label></div>
+            <textarea id="pmGrpDeploy2" rows="2" placeholder="Mục 1 Triển khai Tổ 3 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+            <textarea id="pmGrpTrial2" rows="2" placeholder="Mục 2 Thử nghiệm Tổ 3 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+          </div>
+          <div class="rounded-2xl border border-purple-200 p-3.5 space-y-2 bg-purple-50/40">
+            <div class="font-black text-purple-900">💠 Tổ 4 · Đối Xứng Tâm</div>
+            <div class="flex gap-1"><input id="pmGrpVid3" type="text" placeholder="Video Sự kiện Tổ 4 (D:\STEAM\to4.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid3" class="pm-quick-pick hidden" /></label></div>
+            <div class="flex gap-1"><input id="pmGrpAud3" type="text" placeholder="Âm thanh Sự kiện Tổ 4 (nếu có)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmGrpAud3" class="pm-quick-pick hidden" /></label></div>
+            <textarea id="pmGrpDeploy3" rows="2" placeholder="Mục 1 Triển khai Tổ 4 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+            <textarea id="pmGrpTrial3" rows="2" placeholder="Mục 2 Thử nghiệm Tổ 4 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnExportPathJson" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold transition">📤 Xuất JSON</button>
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">
+            <span>📥 Nhập JSON</span>
+            <input id="importPathJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btnDownloadBakedHtml" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">💾 Tải HTML đã nhớ sẵn đường dẫn</button>
+        </div>
+        <button id="btnSaveApplyPaths" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black shadow-md transition">✅ Lưu &amp; Áp Dụng Ngay</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BUILT-IN MISSION STAGE: NHIỆM VỤ ĐƯỢC GIAO CHO CÁC TỔ (VIDEO + CÂY THƯ MỤC 5 HOẠT ĐỘNG STEAM) -->
   <div id="missionStageModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950 text-white">
     <!-- Slim Top Bar -->
@@ -1428,6 +1527,8 @@
   </div>
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-amber-400 text-slate-950 text-xs font-extrabold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script id="steamSavedPathsData" type="application/json">{}</script>
 
   <script>
     const IMG = {
@@ -2352,6 +2453,7 @@
       if (!document.getElementById("artExpModal").classList.contains("hidden")) {
         document.getElementById("btnCloseArtExp").click(); return;
       }
+      if (!document.getElementById("pathMemoryModal").classList.contains("hidden")) { closePathMemoryModal(); return; }
       if (!document.getElementById("lightboxModal").classList.contains("hidden")) {
         document.getElementById("btnCloseLb").click(); return;
       }
@@ -3517,6 +3619,269 @@
         if (res) applyIntroVideoUrl(res.url, false);
       }
     };
+
+    // ==================== LOCAL PC PATH MEMORY (PERSISTS ACROSS RELOADS & HTML UPDATES) ====================
+    const LOCAL_PATHS_LS_KEY = "STEAM11A4_LOCAL_PATHS_V1";
+
+    function getDefaultSavedPaths() {
+      return {
+        baseFolder: "",
+        openingSong: "", openingVideo: "", introVideo: "", missionVideo: "",
+        groupEventVideo: ["", "", "", ""],
+        groupEventAudio: ["", "", "", ""],
+        groupDeploy: [[], [], [], []],
+        groupTrial: [[], [], [], []]
+      };
+    }
+
+    function readEmbeddedSavedPaths() {
+      try {
+        const el = document.getElementById("steamSavedPathsData");
+        if (el && el.textContent.trim()) return JSON.parse(el.textContent);
+      } catch (e) {}
+      return null;
+    }
+
+    function loadSavedPathsConfig() {
+      const def = getDefaultSavedPaths();
+      const emb = readEmbeddedSavedPaths();
+      let ls = null;
+      try {
+        const raw = localStorage.getItem(LOCAL_PATHS_LS_KEY);
+        if (raw) ls = JSON.parse(raw);
+      } catch (e) {}
+      // Merge: localStorage overrides embedded if non-empty, else embedded
+      const src = Object.assign({}, def, emb || {}, ls || {});
+      if (!Array.isArray(src.groupEventVideo) || src.groupEventVideo.length !== 4) src.groupEventVideo = ["", "", "", ""];
+      if (!Array.isArray(src.groupEventAudio) || src.groupEventAudio.length !== 4) src.groupEventAudio = ["", "", "", ""];
+      if (!Array.isArray(src.groupDeploy) || src.groupDeploy.length !== 4) src.groupDeploy = [[], [], [], []];
+      if (!Array.isArray(src.groupTrial) || src.groupTrial.length !== 4) src.groupTrial = [[], [], [], []];
+      return src;
+    }
+
+    let STEAM11A4_SAVED_PATHS = loadSavedPathsConfig();
+
+    function savePathsConfigToLS() {
+      try { localStorage.setItem(LOCAL_PATHS_LS_KEY, JSON.stringify(STEAM11A4_SAVED_PATHS)); } catch (e) {}
+      const el = document.getElementById("steamSavedPathsData");
+      if (el) el.textContent = JSON.stringify(STEAM11A4_SAVED_PATHS);
+    }
+
+    function resolveLocalMediaSrc(rawPath) {
+      const p = (rawPath || "").trim().replace(/^["']|["']$/g, "");
+      if (!p) return "";
+      if (/^(https?:|blob:|data:|file:\/\/\/)/i.test(p)) return p;
+      // Windows absolute path e.g. D:\STEAM\video.mp4
+      if (/^[a-zA-Z]:[\\/]/.test(p)) {
+        return "file:///" + p.replace(/\\/g, "/");
+      }
+      // Relative path
+      return p.replace(/\\/g, "/");
+    }
+
+    function fileNameFromPath(p) {
+      const clean = (p || "").trim().replace(/\\/g, "/");
+      const parts = clean.split("/");
+      return parts[parts.length - 1] || clean;
+    }
+
+    function applySavedPathsToRuntime() {
+      const cfg = STEAM11A4_SAVED_PATHS;
+      if (cfg.openingSong) applyOpeningSong(resolveLocalMediaSrc(cfg.openingSong), fileNameFromPath(cfg.openingSong));
+      if (cfg.openingVideo) applyOpeningVideo(resolveLocalMediaSrc(cfg.openingVideo), fileNameFromPath(cfg.openingVideo));
+      if (cfg.introVideo) applyIntroVideoUrl(resolveLocalMediaSrc(cfg.introVideo), false);
+      if (cfg.missionVideo) applyMissionVideoUrl(resolveLocalMediaSrc(cfg.missionVideo), fileNameFromPath(cfg.missionVideo), false);
+      for (let i = 0; i < 4; i++) {
+        if (cfg.groupEventVideo[i]) groupEventVideos[i] = resolveLocalMediaSrc(cfg.groupEventVideo[i]);
+        if (cfg.groupEventAudio[i]) groupEventAudios[i] = resolveLocalMediaSrc(cfg.groupEventAudio[i]);
+        if (Array.isArray(cfg.groupDeploy[i]) && cfg.groupDeploy[i].length) {
+          // Avoid duplicates by path
+          const existingPaths = new Set(groupDeployMedia[i].map(x => x.rawPath).filter(Boolean));
+          cfg.groupDeploy[i].forEach(raw => {
+            const p = (raw || "").trim();
+            if (!p || existingPaths.has(p)) return;
+            const url = resolveLocalMediaSrc(p);
+            const name = fileNameFromPath(p);
+            groupDeployMedia[i].push({ key: "", rawPath: p, name, type: isVideoFileName(name) ? "video" : "image", url });
+          });
+        }
+        if (Array.isArray(cfg.groupTrial[i]) && cfg.groupTrial[i].length) {
+          const existingPaths = new Set(groupTrialMedia[i].map(x => x.rawPath).filter(Boolean));
+          cfg.groupTrial[i].forEach(raw => {
+            const p = (raw || "").trim();
+            if (!p || existingPaths.has(p)) return;
+            const url = resolveLocalMediaSrc(p);
+            const name = fileNameFromPath(p);
+            groupTrialMedia[i].push({ key: "", rawPath: p, name, type: isVideoFileName(name) ? "video" : "image", url });
+          });
+        }
+      }
+      updateGroupVidTag(activeGroupId);
+      renderGroupStageMedia(activeGroupId);
+    }
+
+    function joinBaseAndFile(base, fileName) {
+      const b = (base || "").trim();
+      if (!b) return fileName;
+      const sep = b.includes("\\") ? "\\" : "/";
+      return (b.endsWith("/") || b.endsWith("\\")) ? (b + fileName) : (b + sep + fileName);
+    }
+
+    function openPathMemoryModal() {
+      const cfg = STEAM11A4_SAVED_PATHS;
+      document.getElementById("pmBaseFolder").value = cfg.baseFolder || "";
+      document.getElementById("pmOpeningSong").value = cfg.openingSong || "";
+      document.getElementById("pmOpeningVideo").value = cfg.openingVideo || "";
+      document.getElementById("pmIntroVideo").value = cfg.introVideo || "";
+      document.getElementById("pmMissionVideo").value = cfg.missionVideo || "";
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`pmGrpVid${i}`).value = cfg.groupEventVideo[i] || "";
+        document.getElementById(`pmGrpAud${i}`).value = cfg.groupEventAudio[i] || "";
+        document.getElementById(`pmGrpDeploy${i}`).value = (cfg.groupDeploy[i] || []).join("\n");
+        document.getElementById(`pmGrpTrial${i}`).value = (cfg.groupTrial[i] || []).join("\n");
+      }
+      const m = document.getElementById("pathMemoryModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closePathMemoryModal() {
+      const m = document.getElementById("pathMemoryModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function readFormIntoSavedPaths() {
+      STEAM11A4_SAVED_PATHS.baseFolder = document.getElementById("pmBaseFolder").value.trim();
+      STEAM11A4_SAVED_PATHS.openingSong = document.getElementById("pmOpeningSong").value.trim();
+      STEAM11A4_SAVED_PATHS.openingVideo = document.getElementById("pmOpeningVideo").value.trim();
+      STEAM11A4_SAVED_PATHS.introVideo = document.getElementById("pmIntroVideo").value.trim();
+      STEAM11A4_SAVED_PATHS.missionVideo = document.getElementById("pmMissionVideo").value.trim();
+      for (let i = 0; i < 4; i++) {
+        STEAM11A4_SAVED_PATHS.groupEventVideo[i] = document.getElementById(`pmGrpVid${i}`).value.trim();
+        STEAM11A4_SAVED_PATHS.groupEventAudio[i] = document.getElementById(`pmGrpAud${i}`).value.trim();
+        STEAM11A4_SAVED_PATHS.groupDeploy[i] = document.getElementById(`pmGrpDeploy${i}`).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        STEAM11A4_SAVED_PATHS.groupTrial[i] = document.getElementById(`pmGrpTrial${i}`).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        // Reset path-based items before re-applying so edits/removals take effect
+        groupDeployMedia[i] = groupDeployMedia[i].filter(x => !x.rawPath);
+        groupTrialMedia[i] = groupTrialMedia[i].filter(x => !x.rawPath);
+      }
+      savePathsConfigToLS();
+      applySavedPathsToRuntime();
+    }
+
+    document.getElementById("btnOpenPathMemory")?.addEventListener("click", openPathMemoryModal);
+    document.getElementById("btnOpenPathMemoryCurtain")?.addEventListener("click", openPathMemoryModal);
+    document.getElementById("btnClosePathMemory").addEventListener("click", closePathMemoryModal);
+    document.getElementById("pathMemoryModal").addEventListener("click", (e) => {
+      if (e.target.id === "pathMemoryModal") closePathMemoryModal();
+    });
+
+    document.querySelectorAll(".pm-quick-pick").forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const targetId = inp.dataset.pmTarget;
+        const base = document.getElementById("pmBaseFolder").value.trim();
+        document.getElementById(targetId).value = joinBaseAndFile(base, f.name);
+        e.target.value = "";
+      });
+    });
+
+    document.getElementById("pmFolderScanInput").addEventListener("change", (e) => {
+      const files = e.target.files ? Array.from(e.target.files) : [];
+      if (!files.length) return;
+      const base = document.getElementById("pmBaseFolder").value.trim();
+      let matched = 0;
+      files.forEach(f => {
+        const lower = f.name.toLowerCase();
+        const fullPath = joinBaseAndFile(base, f.name);
+        if (/mo_?man|moman|opening/.test(lower) && /\.(mp3|wav|m4a|ogg)$/i.test(lower)) {
+          document.getElementById("pmOpeningSong").value = fullPath; matched++;
+        } else if (/mo_?man|moman|opening/.test(lower) && isVideoFileName(lower)) {
+          document.getElementById("pmOpeningVideo").value = fullPath; matched++;
+        } else if (/gioi_?thieu|intro/.test(lower) && isVideoFileName(lower)) {
+          document.getElementById("pmIntroVideo").value = fullPath; matched++;
+        } else if (/nhiem_?vu|muc_?3|mission|boc_?tham/.test(lower) && isVideoFileName(lower)) {
+          document.getElementById("pmMissionVideo").value = fullPath; matched++;
+        } else {
+          for (let g = 1; g <= 4; g++) {
+            const reGrp = new RegExp(`to_?${g}(?:[^0-9]|$)`);
+            if (reGrp.test(lower)) {
+              if (/trien_?khai|deploy/.test(lower)) {
+                const ta = document.getElementById(`pmGrpDeploy${g-1}`);
+                ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + fullPath) : fullPath;
+                matched++;
+              } else if (/thu_?nghiem|trial/.test(lower)) {
+                const ta = document.getElementById(`pmGrpTrial${g-1}`);
+                ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + fullPath) : fullPath;
+                matched++;
+              } else if (isVideoFileName(lower)) {
+                document.getElementById(`pmGrpVid${g-1}`).value = fullPath;
+                matched++;
+              } else if (/\.(mp3|wav|m4a|ogg)$/i.test(lower)) {
+                document.getElementById(`pmGrpAud${g-1}`).value = fullPath;
+                matched++;
+              }
+            }
+          }
+        }
+      });
+      showToast(`🗂️ Đã quét ${files.length} file và tự điền ${matched} mục khớp tên!`);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnSaveApplyPaths").addEventListener("click", () => {
+      readFormIntoSavedPaths();
+      closePathMemoryModal();
+      showToast("✅ Đã ghi nhớ & áp dụng toàn bộ đường dẫn trên máy tính!");
+    });
+
+    document.getElementById("btnExportPathJson").addEventListener("click", () => {
+      readFormIntoSavedPaths();
+      const blob = new Blob([JSON.stringify(STEAM11A4_SAVED_PATHS, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "steam_11a4_duong_dan_may_tinh.json";
+      a.click();
+      showToast("📤 Đã tải file steam_11a4_duong_dan_may_tinh.json về máy!");
+    });
+
+    document.getElementById("importPathJsonInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          STEAM11A4_SAVED_PATHS = Object.assign(getDefaultSavedPaths(), parsed);
+          savePathsConfigToLS();
+          applySavedPathsToRuntime();
+          openPathMemoryModal();
+          showToast("📥 Đã khôi phục toàn bộ đường dẫn từ file JSON!");
+        } catch (err) {
+          showToast("❌ File JSON không hợp lệ!");
+        }
+      };
+      reader.readAsText(f, "utf-8");
+      e.target.value = "";
+    });
+
+    document.getElementById("btnDownloadBakedHtml").addEventListener("click", () => {
+      readFormIntoSavedPaths();
+      // Close modal cleanly before serializing DOM
+      closePathMemoryModal();
+      const rawDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([rawDoc], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Trang_Chu_Tiet_Hoc_STEAM_11A4.html";
+      a.click();
+      showToast("💾 Đã tải file HTML mới với toàn bộ đường dẫn được lưu cứng bên trong!");
+    });
+
+    // Apply saved paths immediately on load
+    applySavedPathsToRuntime();
 
     // Auto-restore all previously attached videos & audio on page load!
     (async function restoreAllSavedMedia() {
