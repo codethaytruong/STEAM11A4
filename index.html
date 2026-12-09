@@ -1098,7 +1098,10 @@
           </label>
           <button id="btnDownloadBakedHtml" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">💾 Tải HTML đã nhớ sẵn đường dẫn</button>
         </div>
-        <button id="btnSaveApplyPaths" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black shadow-md transition">✅ Lưu &amp; Áp Dụng Ngay</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSyncPathsToSheet" type="button" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-black shadow-md transition">☁️ Lưu lên Google Sheet</button>
+          <button id="btnSaveApplyPaths" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black shadow-md transition">✅ Lưu &amp; Áp Dụng Ngay</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2913,6 +2916,40 @@
               }
             }
           }
+          if (data.localPaths && typeof data.localPaths === "object") {
+            let pathsUpdated = false;
+            const inc = data.localPaths;
+            ["baseFolder", "openingSong", "openingVideo", "introVideo", "missionVideo"].forEach(k => {
+              if (inc[k] && !STEAM11A4_SAVED_PATHS[k]) {
+                STEAM11A4_SAVED_PATHS[k] = inc[k];
+                pathsUpdated = true;
+              }
+            });
+            ["groupEventVideo", "groupEventAudio", "groupMissionVideo"].forEach(k => {
+              if (Array.isArray(inc[k])) {
+                for (let idx = 0; idx < 4; idx++) {
+                  if (inc[k][idx] && !STEAM11A4_SAVED_PATHS[k][idx]) {
+                    STEAM11A4_SAVED_PATHS[k][idx] = inc[k][idx];
+                    pathsUpdated = true;
+                  }
+                }
+              }
+            });
+            ["groupDeploy", "groupTrial", "groupSlide"].forEach(k => {
+              if (Array.isArray(inc[k])) {
+                for (let idx = 0; idx < 4; idx++) {
+                  if (Array.isArray(inc[k][idx]) && inc[k][idx].length && (!STEAM11A4_SAVED_PATHS[k][idx] || !STEAM11A4_SAVED_PATHS[k][idx].length)) {
+                    STEAM11A4_SAVED_PATHS[k][idx] = inc[k][idx];
+                    pathsUpdated = true;
+                  }
+                }
+              }
+            });
+            if (pathsUpdated) {
+              savePathsConfigToLS();
+              applySavedPathsToRuntime();
+            }
+          }
           if (manual) showToast("Đã tải dữ liệu mới nhất từ Google Sheet!");
         }
       } catch (e) {
@@ -4136,10 +4173,33 @@
       document.querySelectorAll(".pm-speaker-btn").forEach(b => b.textContent = "🔊");
     });
 
+    async function syncLocalPathsToSheet(showSuccessToast = true) {
+      readFormIntoSavedPaths();
+      try {
+        const res = await postToSheetApi({
+          action: "saveLocalPaths",
+          pin: "thaytruong",
+          paths: STEAM11A4_SAVED_PATHS
+        });
+        if (res && res.ok) {
+          if (showSuccessToast) showToast("☁️ Đã lưu toàn bộ đường dẫn vào tab Duong_Dan_May_Tinh trên Google Sheet!");
+        } else if (showSuccessToast) {
+          showToast("⚠️ Chưa lưu được lên Sheet: " + ((res && res.error) || "Thầy nhớ cập nhật & triển khai lại steam.gs nhé!"));
+        }
+      } catch (e) {
+        if (showSuccessToast) showToast("⚠️ Không kết nối được Google Sheet!");
+      }
+    }
+
+    document.getElementById("btnSyncPathsToSheet")?.addEventListener("click", () => {
+      syncLocalPathsToSheet(true);
+    });
+
     document.getElementById("btnSaveApplyPaths").addEventListener("click", () => {
       readFormIntoSavedPaths();
       closePathMemoryModal();
-      showToast("✅ Đã ghi nhớ & áp dụng toàn bộ đường dẫn trên máy tính!");
+      syncLocalPathsToSheet(false);
+      showToast("✅ Đã ghi nhớ, áp dụng & đồng bộ đường dẫn lên Sheet!");
     });
 
     document.getElementById("btnExportPathJson").addEventListener("click", () => {
