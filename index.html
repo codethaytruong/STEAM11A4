@@ -2245,6 +2245,7 @@
       const vid = document.getElementById("cinemaVideoEl");
       stopCinemaExternalAudio();
       vid.muted = false;
+      warnIfBlockedFileUrl(url);
       if (vid.src !== url) vid.src = url;
       else vid.currentTime = 0;
       modal.classList.remove("hidden");
@@ -2453,6 +2454,7 @@
       const vid = document.getElementById("cinemaVideoEl");
       const aud = document.getElementById("cinemaEventAudioEl");
 
+      warnIfBlockedFileUrl(vidUrl);
       if (vid.src !== vidUrl) vid.src = vidUrl;
       else vid.currentTime = 0;
 
@@ -2601,6 +2603,19 @@
     });
 
     // Sync external event audio track with video playback (play / pause / seek / rate / ended)
+    // Immediate friendly feedback if any local <video> fails to load (e.g. file:/// blocked on https:// or wrong path)
+    ["cinemaVideoEl", "introVideoEl", "missionVideoEl", "openingVideoEl"].forEach(vidId => {
+      const vEl = document.getElementById(vidId);
+      if (!vEl) return;
+      vEl.addEventListener("error", () => {
+        const src = vEl.currentSrc || vEl.src || "";
+        if (!src || src === location.href) return;
+        if (!warnIfBlockedFileUrl(src)) {
+          showToast("⚠️ Không mở được video — kiểm tra lại đúng đường dẫn trên máy hoặc định dạng .mp4!");
+        }
+      });
+    });
+
     (function bindCinemaAudioSync() {
       const vid = document.getElementById("cinemaVideoEl");
       const aud = document.getElementById("cinemaEventAudioEl");
@@ -3915,16 +3930,31 @@
       if (el) el.textContent = JSON.stringify(STEAM11A4_SAVED_PATHS);
     }
 
+    // In-memory blob URLs from files picked/scanned in this session (works even on https:// Canvas!)
+    const livePickedMediaUrls = {};
+
     function resolveLocalMediaSrc(rawPath) {
       const p = (rawPath || "").trim().replace(/^["']|["']$/g, "");
       if (!p) return "";
-      if (/^(https?:|blob:|data:|file:\/\/\/)/i.test(p)) return p;
+      if (livePickedMediaUrls[p]) return livePickedMediaUrls[p];
+      const norm = p.replace(/\\/g, "/");
+      if (livePickedMediaUrls[norm]) return livePickedMediaUrls[norm];
+      if (/^(blob:|data:|https?:)/i.test(p)) return p;
+      if (/^file:\/\/\//i.test(p)) return encodeURI(p).replace(/#/g, "%23");
       // Windows absolute path e.g. D:\STEAM\video.mp4
-      if (/^[a-zA-Z]:[\\/]/.test(p)) {
-        return "file:///" + p.replace(/\\/g, "/");
+      if (/^[a-zA-Z]:\//.test(norm)) {
+        return encodeURI("file:///" + norm).replace(/#/g, "%23");
       }
       // Relative path
-      return p.replace(/\\/g, "/");
+      return encodeURI(norm).replace(/#/g, "%23");
+    }
+
+    function warnIfBlockedFileUrl(src) {
+      if (src && src.startsWith("file:///") && location.protocol !== "file:") {
+        showToast("⚠️ Trình duyệt chặn đường dẫn ổ đĩa khi chạy trên web/Canvas! Thầy tải file HTML về máy mở trực tiếp, hoặc bấm 📂 chọn lại file để phát ngay.");
+        return true;
+      }
+      return false;
     }
 
     function fileNameFromPath(p) {
@@ -4042,13 +4072,34 @@
       if (e.target.id === "pathMemoryModal") closePathMemoryModal();
     });
 
+    function cachePickedFileForPath(fullPath, file) {
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      livePickedMediaUrls[fullPath] = blobUrl;
+      livePickedMediaUrls[fullPath.replace(/\\/g, "/")] = blobUrl;
+      livePickedMediaUrls[file.name] = blobUrl;
+    }
+
     document.querySelectorAll(".pm-quick-pick").forEach(inp => {
       inp.addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         const targetId = inp.dataset.pmTarget;
         const base = document.getElementById("pmBaseFolder").value.trim();
-        document.getElementById(targetId).value = joinBaseAndFile(base, f.name);
+        const fullPath = joinBaseAndFile(base, f.name);
+        document.getElementById(targetId).value = fullPath;
+        cachePickedFileForPath(fullPath, f);
+        // Also persist blob into IndexedDB slot if applicable
+        const slotMap = {
+          pmOpeningSong: "openingSong", pmOpeningVideo: "openingVideo",
+          pmIntroVideo: "introVideo", pmMissionVideo: "missionVideo"
+        };
+        if (slotMap[targetId]) saveLocalMediaSlot(slotMap[targetId], f, null);
+        for (let g = 0; g < 4; g++) {
+          if (targetId === `pmGrpVid${g}`) saveLocalMediaSlot(`groupEventVideo_${g}`, f, null);
+          if (targetId === `pmGrpAud${g}`) saveLocalMediaSlot(`groupEventAudio_${g}`, f, null);
+          if (targetId === `pmGrpMissionVid${g}`) saveLocalMediaSlot(`groupMissionVideo_${g}`, f, null);
+        }
         e.target.value = "";
       });
     });
@@ -4061,6 +4112,7 @@
       files.forEach(f => {
         const lower = f.name.toLowerCase();
         const fullPath = joinBaseAndFile(base, f.name);
+        cachePickedFileForPath(fullPath, f);
         if (/mo_?man|moman|opening/.test(lower) && /\.(mp3|wav|m4a|ogg)$/i.test(lower)) {
           document.getElementById("pmOpeningSong").value = fullPath; matched++;
         } else if (/mo_?man|moman|opening/.test(lower) && isVideoFileName(lower)) {
