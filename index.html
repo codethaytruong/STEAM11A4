@@ -176,12 +176,15 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div class="flex items-center gap-1.5">
-            <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
-              <span>🎵 Chèn Bài Hát (.mp3/.wav)</span>
-              <input id="openingSongInput" type="file" accept="audio/*" class="hidden" />
+            <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+              <span>🎵 Thêm Nhạc Nền (.mp3)</span>
+              <input id="openingSongInput" type="file" accept="audio/*" multiple class="hidden" />
             </label>
             <button id="btnCurtainSpeaker" type="button" title="Mở / Tạm dừng bài hát" class="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow transition shrink-0">🔊</button>
+            <button id="btnCurtainRestart" type="button" title="Bật lại bài hát từ đầu" class="px-2.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-black shadow transition shrink-0">⏮️</button>
+            <button id="btnCurtainNext" type="button" title="Chuyển bài tiếp theo" class="hidden px-2.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-black shadow transition shrink-0">⏭️</button>
           </div>
+          <div id="curtainBgPlaylist" class="hidden flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1"></div>
           <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
             <span>🎬 Chèn Video Mở Màn (.mp4)</span>
             <input id="openingVideoInput" type="file" accept="video/*" class="hidden" />
@@ -195,7 +198,7 @@
   </div>
 
   <!-- HIDDEN AUDIO PLAYER FOR OPENING SONG -->
-  <audio id="openingAudioEl" loop></audio>
+  <audio id="openingAudioEl"></audio>
   <audio id="grpStandaloneAudioEl"></audio>
 
   <!-- TOP NAVIGATION -->
@@ -220,9 +223,22 @@
         <button id="btnOpenQrModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold shadow-xs transition">
           <span>📱 QR TV</span>
         </button>
-        <button id="btnToggleSong" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 text-xs font-extrabold transition" title="Bật / Tắt bài hát nền">🔊 Nhạc nền</button>
+        <div class="relative inline-flex items-center gap-1">
+          <button id="btnToggleSong" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 text-xs font-extrabold transition" title="Bật / Tắt bài hát nền">🔊 Nhạc nền</button>
+          <button id="btnRestartSong" type="button" class="hidden px-2 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-black transition" title="Bật lại nhạc nền từ đầu">⏮️</button>
+          <button id="btnNextSong" type="button" class="hidden px-2 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-900 text-xs font-black transition" title="Chuyển bài nhạc nền tiếp theo">⏭️</button>
+          <button id="btnBgPlaylistToggle" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold transition" title="Danh sách bài nhạc nền">📋 0 bài</button>
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition" title="Thêm bài nhạc nền (.mp3, .wav...)">
+            <span>🎵 + Nhạc nền</span>
+            <input id="headerAddBgSongInput" type="file" accept="audio/*" multiple class="hidden" />
+          </label>
+          <div id="headerBgPlaylistDropdown" class="hidden absolute right-0 top-full mt-2 w-72 max-h-72 overflow-y-auto rounded-2xl bg-white border-2 border-emerald-300 shadow-2xl p-2.5 z-50 space-y-1.5 text-left"></div>
+        </div>
         <button id="btnShowCurtainAgain" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition" title="Quay lại màn hình chờ Mở Màn">🎭 Mở Màn</button>
         <button id="btnExitAdmin" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-extrabold transition" title="Ẩn toàn bộ nút quản trị">🔒 Ẩn Admin</button>
+        <button id="btnRealFullscreen" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition" title="Bật/tắt toàn màn hình trình duyệt (F11)">
+          <span id="lblRealFullscreen">⛶ Full màn hình</span>
+        </button>
         <button id="btnFullTv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
           <span id="lblFullTv">🖥️ Full viền nhỏ</span>
         </button>
@@ -542,6 +558,10 @@
                    class="hidden py-3.5 px-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-black shadow-xl border border-amber-200 transition shrink-0">
                   🔊
                 </button>
+                <button id="btnGrpHeroRestart" type="button" title="Bật lại MP3 Sự kiện từ đầu"
+                   class="hidden py-3.5 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-sm font-black shadow-xl border border-white/25 transition shrink-0">
+                  ⏮️
+                </button>
               </div>
               <button id="btnGrpVid2" type="button"
                  class="hidden col-span-full sm:col-span-3 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-black shadow-xl border border-teal-200/60 transition">
@@ -561,6 +581,7 @@
                 <input id="grpEventAudInput" type="file" accept="audio/*" class="hidden" />
               </label>
               <button id="btnGrpAudSpeaker" type="button" title="Mở / Tạm dừng âm thanh Tổ" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">🔊</button>
+              <button id="btnGrpAudRestart" type="button" title="Bật lại MP3 Tổ từ đầu" class="px-2 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-black shadow transition">⏮️</button>
               <span id="grpAudLoadedTag" class="hidden text-[11px] font-bold text-sky-200">✓ Âm thanh</span>
               <span id="wrapAttachGrpVid2" class="hidden inline-flex items-center gap-1.5">
                 <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/60 hover:bg-slate-950/80 border border-teal-300/50 text-teal-300 text-xs font-extrabold transition">
@@ -961,7 +982,7 @@
       <iframe id="localSlideIframe" class="hidden w-full h-full border-0 bg-white" title="Slide trực tiếp từ máy tính"></iframe>
 
       <!-- Video Viewer -->
-      <video id="localSlideVideo" controls class="hidden w-full h-full object-contain bg-black"></video>
+      <video id="localSlideVideo" controls muted class="hidden w-full h-full object-contain bg-black"></video>
 
       <!-- Multi-Image Slideshow Viewer -->
       <div id="localSlideImgWrap" class="hidden w-full h-full flex flex-col items-center justify-center relative bg-black p-2">
@@ -974,25 +995,41 @@
   </div>
 
   <!-- CINEMA NEAR-FULLSCREEN VIDEO OVERLAY (SLIM FRAME + INSTANT 1-CLICK BACK BUTTON, NO FULLSCREEN LOCK) -->
-  <div id="cinemaVideoModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 p-2.5 sm:p-3.5 gap-2">
-    <div class="shrink-0 flex items-center justify-between gap-2">
-      <button id="btnExitCinemaVideo" type="button"
-        class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
-        ← Quay lại Trang Chủ
-      </button>
-      <button id="btnCinemaMp3Top" type="button"
-        class="hidden px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
-        <span>🔊 Đang bật MP3</span>
-      </button>
-    </div>
-    <div class="relative flex-1 min-h-0 rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl flex items-center justify-center">
-      <video id="cinemaVideoEl" controls autoplay class="w-full h-full object-contain bg-black"></video>
-      <audio id="cinemaEventAudioEl" preload="auto" class="hidden"></audio>
-      <!-- Floating MP3 Toggle Button overlaying top-right corner of the video -->
-      <button id="btnCinemaMp3Float" type="button"
-        class="hidden absolute top-3 right-3 z-10 px-4 py-2 rounded-2xl bg-amber-400/95 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-2xl border-2 border-white/70 backdrop-blur-xs transition cursor-pointer inline-flex items-center gap-1.5">
-        <span>🔊 Bật / Tắt MP3</span>
-      </button>
+  <div id="cinemaVideoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95">
+    <div class="w-[98vw] h-[98vh] flex flex-col gap-1.5">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-1">
+        <button id="btnExitCinemaVideo" type="button"
+          class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+          ← Quay lại Trang Chủ
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btnCinemaRealFs" type="button"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
+            <span id="lblCinemaRealFs">⛶ Full màn hình</span>
+          </button>
+          <button id="btnCinemaMp3Top" type="button"
+            class="hidden px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
+            <span>🔊 Đang bật MP3</span>
+          </button>
+          <button id="btnCinemaMp3RestartTop" type="button" title="Bật lại MP3 nền từ đầu"
+            class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+            ⏮️ Từ đầu
+          </button>
+        </div>
+      </div>
+      <div class="relative flex-1 min-h-0 w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl flex items-center justify-center">
+        <video id="cinemaVideoEl" controls autoplay muted class="w-full h-full object-contain bg-black"></video>
+        <audio id="cinemaEventAudioEl" preload="auto" class="hidden"></audio>
+        <!-- Floating MP3 Toggle Button overlaying top-right corner of the video -->
+        <button id="btnCinemaMp3Float" type="button"
+          class="hidden absolute top-3 right-3 z-10 px-4 py-2 rounded-2xl bg-amber-400/95 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-2xl border-2 border-white/70 backdrop-blur-xs transition cursor-pointer inline-flex items-center gap-1.5">
+          <span>🔊 Bật / Tắt MP3</span>
+        </button>
+        <button id="btnCinemaMp3RestartFloat" type="button" title="Bật lại MP3 nền từ đầu"
+          class="hidden absolute top-3 right-44 z-10 px-3 py-2 rounded-2xl bg-slate-900/85 hover:bg-slate-800 text-white text-xs sm:text-sm font-black shadow-2xl border-2 border-white/50 backdrop-blur-xs transition cursor-pointer">
+          ⏮️ Từ đầu
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1334,7 +1371,7 @@
             <input id="missionVideoInputBig" type="file" accept="video/*" class="hidden" />
           </label>
         </div>
-        <video id="missionVideoEl" controls class="hidden w-full h-full object-contain rounded-xl bg-black"></video>
+        <video id="missionVideoEl" controls muted class="hidden w-full h-full object-contain rounded-xl bg-black"></video>
       </div>
 
       <!-- RIGHT 1/3: NHIỆM VỤ GẮN VỚI FESTIVAL HOA ĐÀ LẠT & PHÉP DỜI HÌNH -->
@@ -1422,7 +1459,7 @@
             <input id="introVideoInputBig" type="file" accept="video/*" class="hidden" />
           </label>
         </div>
-        <video id="introVideoEl" controls class="hidden w-full h-full object-contain rounded-xl bg-black"></video>
+        <video id="introVideoEl" controls muted class="hidden w-full h-full object-contain rounded-xl bg-black"></video>
       </div>
 
       <!-- RIGHT 1/3: 11 TOPICS CAROUSEL WITH PREV / NEXT BUTTONS -->
@@ -2091,7 +2128,7 @@
       stopCinemaExternalAudio();
       const modal = document.getElementById("cinemaVideoModal");
       const vid = document.getElementById("cinemaVideoEl");
-      vid.muted = false;
+      vid.muted = true;
       if (vid.src !== v.url) {
         vid.src = v.url;
       } else {
@@ -2266,7 +2303,7 @@
       const modal = document.getElementById("cinemaVideoModal");
       const vid = document.getElementById("cinemaVideoEl");
       stopCinemaExternalAudio();
-      vid.muted = false;
+      vid.muted = true;
       warnIfBlockedFileUrl(url);
       if (vid.src !== url) vid.src = url;
       else vid.currentTime = 0;
@@ -2451,6 +2488,8 @@
       }
       const heroSpk = document.getElementById("btnGrpHeroSpeaker");
       if (heroSpk) heroSpk.classList.toggle("hidden", !hasAud);
+      const heroRst = document.getElementById("btnGrpHeroRestart");
+      if (heroRst) heroRst.classList.toggle("hidden", !hasAud);
       const isGrp3 = gIdx === 2;
       const btnVid2 = document.getElementById("btnGrpVid2");
       const wrapVid2 = document.getElementById("wrapAttachGrpVid2");
@@ -2487,6 +2526,8 @@
       const aud = document.getElementById("cinemaEventAudioEl");
 
       warnIfBlockedFileUrl(vidUrl);
+      vid.defaultMuted = true;
+      vid.muted = true;
       if (vid.src !== vidUrl) vid.src = vidUrl;
       else vid.currentTime = 0;
 
@@ -2502,9 +2543,11 @@
         if (mp3Float) { mp3Float.classList.remove("hidden"); mp3Float.textContent = "🔊 Đang bật MP3"; }
       } else {
         stopCinemaExternalAudio();
-        vid.muted = false;
+        vid.muted = true;
         if (mp3Top) mp3Top.classList.add("hidden");
         if (mp3Float) mp3Float.classList.add("hidden");
+        document.getElementById("btnCinemaMp3RestartTop")?.classList.add("hidden");
+        document.getElementById("btnCinemaMp3RestartFloat")?.classList.add("hidden");
       }
 
       modal.classList.remove("hidden");
@@ -2627,9 +2670,11 @@
       const vid = document.getElementById("cinemaVideoEl");
       vid.pause();
       stopCinemaExternalAudio();
-      vid.muted = false;
+      vid.muted = true;
       document.getElementById("btnCinemaMp3Top")?.classList.add("hidden");
       document.getElementById("btnCinemaMp3Float")?.classList.add("hidden");
+      document.getElementById("btnCinemaMp3RestartTop")?.classList.add("hidden");
+      document.getElementById("btnCinemaMp3RestartFloat")?.classList.add("hidden");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
@@ -2643,7 +2688,7 @@
       if (cinemaExternalAudioActive) {
         cinemaExternalAudioActive = false;
         aud.pause();
-        vid.muted = false;
+        vid.muted = true;
         if (mp3Top) mp3Top.textContent = "🔇 Đã tắt MP3 (Bấm bật)";
         if (mp3Float) mp3Float.textContent = "🔇 Bật MP3";
       } else {
@@ -2656,12 +2701,137 @@
       }
     }
 
+    // Khóa ngắt tiếng tuyệt đối mọi video trên trang chủ (chỉ phát hình)
+    function forceVideoSilent(v) {
+      if (!v || v.tagName !== "VIDEO") return;
+      v.defaultMuted = true;
+      if (!v.muted) v.muted = true;
+      if (v.volume !== 0) v.volume = 0;
+    }
+    ["loadstart", "loadedmetadata", "canplay", "play", "playing", "volumechange"].forEach(evt => {
+      document.addEventListener(evt, (e) => forceVideoSilent(e.target), true);
+    });
+    document.querySelectorAll("video").forEach(forceVideoSilent);
+
     document.getElementById("btnExitCinemaVideo").addEventListener("click", closeCinemaVideo);
     document.getElementById("btnCinemaMp3Top")?.addEventListener("click", toggleCinemaMp3);
     document.getElementById("btnCinemaMp3Float")?.addEventListener("click", toggleCinemaMp3);
     document.getElementById("btnGrpHeroSpeaker")?.addEventListener("click", () => {
       document.getElementById("btnGrpAudSpeaker")?.click();
     });
+
+    function restartCinemaMp3() {
+      const aud = document.getElementById("cinemaEventAudioEl");
+      const mp3Top = document.getElementById("btnCinemaMp3Top");
+      const mp3Float = document.getElementById("btnCinemaMp3Float");
+      if (!aud || !aud.src) return;
+      cinemaExternalAudioActive = true;
+      aud.currentTime = 0;
+      aud.play().catch(() => {});
+      if (mp3Top) mp3Top.textContent = "🔊 Đang bật MP3";
+      if (mp3Float) mp3Float.textContent = "🔊 Đang bật MP3";
+      showToast("⏮️ Đã bật lại MP3 nền từ đầu!");
+    }
+    document.getElementById("btnCinemaMp3RestartTop")?.addEventListener("click", restartCinemaMp3);
+    document.getElementById("btnCinemaMp3RestartFloat")?.addEventListener("click", restartCinemaMp3);
+
+    
+    document.getElementById("openingAudioEl")?.addEventListener("ended", () => {
+      if (!bgPlaylist.length) return;
+      if (bgPlaylist.length === 1) {
+        const a = document.getElementById("openingAudioEl");
+        a.currentTime = 0;
+        a.play().catch(() => {});
+      } else {
+        selectBgTrack((activeBgIdx + 1) % bgPlaylist.length, true);
+      }
+    });
+
+    document.getElementById("openingSongInput")?.addEventListener("change", (e) => {
+      const files = e.target.files;
+      if (files && files.length > 1) {
+        // First file handled by bindPersistentFilePicker if single; for multi, add remaining
+        for (let i = 1; i < files.length; i++) {
+          bgPlaylist.push({ name: files[i].name, url: URL.createObjectURL(files[i]) });
+        }
+        renderBgPlaylistUi();
+        showToast(`🎵 Tổng ${bgPlaylist.length} bài nhạc nền sẵn sàng!`);
+      }
+    });
+
+    document.getElementById("headerAddBgSongInput")?.addEventListener("change", (e) => {
+      addBgSongs(e.target.files, bgPlaylist.length === 0);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnRestartSong")?.addEventListener("click", () => {
+      document.getElementById("btnCurtainRestart")?.click();
+      syncSongButtonLabel();
+    });
+
+    function playNextBgSong() {
+      if (!bgPlaylist.length) return;
+      selectBgTrack((activeBgIdx + 1) % bgPlaylist.length, true);
+      const spk = document.getElementById("btnCurtainSpeaker");
+      if (spk) spk.textContent = "⏸️";
+      showToast(`⏭️ Đang phát: ${openingSongName}`);
+    }
+    document.getElementById("btnNextSong")?.addEventListener("click", playNextBgSong);
+    document.getElementById("btnCurtainNext")?.addEventListener("click", playNextBgSong);
+
+    document.getElementById("btnBgPlaylistToggle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("headerBgPlaylistDropdown")?.classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      const dd = document.getElementById("headerBgPlaylistDropdown");
+      const btn = document.getElementById("btnBgPlaylistToggle");
+      if (dd && !dd.classList.contains("hidden") && !dd.contains(e.target) && e.target !== btn) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("btnCurtainRestart")?.addEventListener("click", async () => {
+      if (!openingSongUrl && pendingMediaHandles["openingSong"]) {
+        const res = await resolvePendingMediaHandle("openingSong");
+        if (res) applyOpeningSong(res.url, openingSongName);
+      }
+      const audio = document.getElementById("openingAudioEl");
+      const btn = document.getElementById("btnCurtainSpeaker");
+      if (!openingSongUrl || !audio.src) {
+        showToast("Chưa chèn file MP3 bài hát mở màn!");
+        return;
+      }
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      if (btn) btn.textContent = "⏸️";
+      syncSongButtonLabel();
+      showToast("⏮️ Đã bật lại bài hát mở màn từ đầu!");
+    });
+
+    async function restartGroupMp3() {
+      if (!groupEventAudios[activeGroupId] && pendingMediaHandles[`groupEventAudio_${activeGroupId}`]) {
+        const res = await resolvePendingMediaHandle(`groupEventAudio_${activeGroupId}`);
+        if (res) groupEventAudios[activeGroupId] = res.url;
+      }
+      const url = groupEventAudios[activeGroupId];
+      const aud = document.getElementById("grpStandaloneAudioEl");
+      const btn = document.getElementById("btnGrpAudSpeaker");
+      const heroSpk = document.getElementById("btnGrpHeroSpeaker");
+      if (!url) {
+        showToast(`Chưa chèn MP3 cho ${GROUPS[activeGroupId].name}!`);
+        return;
+      }
+      if (aud.src !== url) aud.src = url;
+      aud.currentTime = 0;
+      aud.play().catch(() => {});
+      if (btn) btn.textContent = "⏸️";
+      if (heroSpk) heroSpk.textContent = "⏸️";
+      showToast(`⏮️ Đã bật lại MP3 ${GROUPS[activeGroupId].name} từ đầu!`);
+    }
+    document.getElementById("btnGrpAudRestart")?.addEventListener("click", restartGroupMp3);
+    document.getElementById("btnGrpHeroRestart")?.addEventListener("click", restartGroupMp3);
+
 
     // Sync external event audio track with video playback (play / pause / seek / rate / ended)
     // Immediate friendly feedback if any local <video> fails to load (e.g. file:/// blocked on https:// or wrong path)
@@ -3724,16 +3894,121 @@
       btn.textContent = audio.paused ? "🔇 Bật nhạc nền" : "🔊 Đang phát nhạc";
     }
 
-    function applyOpeningSong(url, name) {
-      if (openingSongUrl && openingSongUrl !== url) {
-        try { URL.revokeObjectURL(openingSongUrl); } catch (ex) {}
+    let bgPlaylist = [];
+    let activeBgIdx = -1;
+
+    function renderBgPlaylistUi() {
+      const hasAny = bgPlaylist.length > 0;
+      const hasMulti = bgPlaylist.length > 1;
+      document.getElementById("btnRestartSong")?.classList.toggle("hidden", !hasAny);
+      document.getElementById("btnNextSong")?.classList.toggle("hidden", !hasMulti);
+      document.getElementById("btnCurtainNext")?.classList.toggle("hidden", !hasMulti);
+      const plBtn = document.getElementById("btnBgPlaylistToggle");
+      if (plBtn) {
+        plBtn.classList.toggle("hidden", !hasAny);
+        plBtn.textContent = `📋 ${bgPlaylist.length} bài`;
       }
-      openingSongUrl = url;
-      openingSongName = name || "";
+
+      // Render Curtain playlist chips
+      const cBox = document.getElementById("curtainBgPlaylist");
+      if (cBox) {
+        cBox.classList.toggle("hidden", !hasAny);
+        cBox.innerHTML = "";
+        bgPlaylist.forEach((tr, idx) => {
+          const act = idx === activeBgIdx;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold transition truncate max-w-[180px] " +
+            (act ? "bg-amber-400 text-slate-950" : "bg-white/15 hover:bg-white/25 text-white");
+          chip.textContent = `${idx + 1}. ${tr.name.replace(/\.[^.]+$/, "")}`;
+          chip.addEventListener("click", () => selectBgTrack(idx, true));
+          cBox.appendChild(chip);
+        });
+      }
+
+      // Render Header dropdown playlist
+      const hBox = document.getElementById("headerBgPlaylistDropdown");
+      if (hBox) {
+        if (!hasAny) {
+          hBox.innerHTML = '<div class="text-xs text-slate-500 p-2 text-center">Chưa có bài nhạc nền nào.</div>';
+        } else {
+          hBox.innerHTML = '<div class="text-[11px] font-black uppercase text-emerald-800 px-1.5 pb-1 border-b border-slate-100">Danh sách nhạc nền (' + bgPlaylist.length + ' bài)</div>';
+          bgPlaylist.forEach((tr, idx) => {
+            const act = idx === activeBgIdx;
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-xl text-xs " + (act ? "bg-emerald-50 border border-emerald-300 font-extrabold text-emerald-900" : "hover:bg-slate-50 text-slate-700 font-semibold");
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "flex-1 text-left truncate";
+            playBtn.textContent = `${act ? "▶ " : ""}${idx + 1}. ${tr.name}`;
+            playBtn.addEventListener("click", () => selectBgTrack(idx, true));
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-black shrink-0";
+            delBtn.textContent = "✕";
+            delBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              bgPlaylist.splice(idx, 1);
+              if (bgPlaylist.length === 0) {
+                activeBgIdx = -1;
+                openingSongUrl = "";
+                openingSongName = "";
+                const audio = document.getElementById("openingAudioEl");
+                audio.pause();
+                audio.removeAttribute("src");
+              } else {
+                const nextI = Math.min(activeBgIdx, bgPlaylist.length - 1);
+                selectBgTrack(Math.max(0, nextI), false);
+              }
+              syncSongButtonLabel();
+              renderBgPlaylistUi();
+            });
+            row.appendChild(playBtn);
+            row.appendChild(delBtn);
+            hBox.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function selectBgTrack(idx, autoPlay) {
+      if (idx < 0 || idx >= bgPlaylist.length) return;
+      activeBgIdx = idx;
+      const tr = bgPlaylist[idx];
+      openingSongUrl = tr.url;
+      openingSongName = tr.name;
       const audio = document.getElementById("openingAudioEl");
-      audio.src = openingSongUrl;
+      if (audio.src !== tr.url) audio.src = tr.url;
+      audio.currentTime = 0;
+      if (autoPlay) audio.play().catch(() => {});
       updateCurtainAdminInfo();
       syncSongButtonLabel();
+      renderBgPlaylistUi();
+    }
+
+    function addBgSongs(files, autoPlayIfFirst) {
+      const list = Array.from(files || []).filter(f => f);
+      if (!list.length) return;
+      const wasEmpty = bgPlaylist.length === 0;
+      list.forEach(f => {
+        bgPlaylist.push({ name: f.name, url: URL.createObjectURL(f) });
+      });
+      if (wasEmpty || activeBgIdx === -1) {
+        selectBgTrack(0, !!autoPlayIfFirst);
+      } else {
+        renderBgPlaylistUi();
+      }
+      showToast(`🎵 Đã thêm ${list.length} bài vào danh sách nhạc nền (Tổng: ${bgPlaylist.length} bài)!`);
+    }
+
+    function applyOpeningSong(url, name) {
+      const existsIdx = bgPlaylist.findIndex(x => x.url === url);
+      if (existsIdx === -1) {
+        bgPlaylist.push({ name: name || "Nhạc nền", url: url });
+        selectBgTrack(bgPlaylist.length - 1, false);
+      } else {
+        selectBgTrack(existsIdx, false);
+      }
     }
 
     function applyOpeningVideo(url, name) {
@@ -4933,6 +5208,50 @@
     });
 
     // Full giả (Fake Fullscreen with slim frame across the entire HTML — zero browser fullscreen lock!)
+    function isRealFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    }
+
+    function updateRealFullscreenLabels() {
+      const active = isRealFullscreen();
+      const lblTop = document.getElementById("lblRealFullscreen");
+      if (lblTop) lblTop.textContent = active ? "⛶ Thoát Full" : "⛶ Full màn hình";
+      const lblCin = document.getElementById("lblCinemaRealFs");
+      if (lblCin) lblCin.textContent = active ? "⛶ Thoát Full" : "⛶ Full màn hình";
+    }
+
+    function toggleRealFullscreen() {
+      if (isRealFullscreen()) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (exitFn) {
+          Promise.resolve(exitFn.call(document)).catch(() => {
+            document.getElementById("btnFullTv").click();
+          });
+        }
+      } else {
+        const el = document.documentElement;
+        const reqFn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+        if (reqFn) {
+          Promise.resolve(reqFn.call(el)).catch(() => {
+            if (!document.body.classList.contains("tv-mode")) {
+              document.getElementById("btnFullTv").click();
+            }
+          });
+        } else if (!document.body.classList.contains("tv-mode")) {
+          document.getElementById("btnFullTv").click();
+        }
+      }
+    }
+
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach((ev) => {
+      document.addEventListener(ev, updateRealFullscreenLabels);
+    });
+
+    const btnRealFsEl = document.getElementById("btnRealFullscreen");
+    if (btnRealFsEl) btnRealFsEl.addEventListener("click", toggleRealFullscreen);
+    const btnCinRealFsEl = document.getElementById("btnCinemaRealFs");
+    if (btnCinRealFsEl) btnCinRealFsEl.addEventListener("click", toggleRealFullscreen);
+
     document.getElementById("btnFullTv").addEventListener("click", () => {
       const entering = !document.body.classList.contains("tv-mode");
       document.body.classList.toggle("tv-mode", entering);
