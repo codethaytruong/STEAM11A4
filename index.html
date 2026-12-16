@@ -1123,7 +1123,7 @@
     <!-- Main Body: Left 2/3 Bảng Nhiệm Vụ To + Right 1/3 Năm Nhiệm Vụ (5 Hoạt Động STEAM) -->
     <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
       <!-- LEFT 2/3: BẢNG NHIỆM VỤ TO -->
-      <div class="w-full md:w-2/3 flex-1 overflow-y-auto p-5 sm:p-7 bg-gradient-to-br from-slate-950 via-teal-950/70 to-slate-900 flex flex-col justify-between gap-5">
+      <div class="w-full md:w-2/3 flex-1 overflow-y-auto p-5 sm:p-7 pb-10 bg-gradient-to-br from-slate-950 via-teal-950/70 to-slate-900 flex flex-col gap-5">
         <div class="max-w-5xl w-full mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black uppercase shadow">🌸 NHIỆM VỤ 4 TỔ · FESTIVAL HOA ĐÀ LẠT XI</span>
@@ -1178,6 +1178,29 @@
                 <span class="text-xs font-bold text-purple-300">Xem Tổ 4 →</span>
               </button>
             </div>
+          </div>
+
+          <!-- Video Giao Nhiệm Vụ (nằm dưới phần nội dung bên trái, cuộn lên xuống) -->
+          <div id="missionInlineVideoCard" class="rounded-3xl bg-slate-950/85 border-2 border-rose-400/50 p-4 sm:p-5 shadow-2xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">🎬 VIDEO NHIỆM VỤ</span>
+                <span id="missionInlineVideoName" class="text-xs font-bold text-amber-300 truncate max-w-[260px]"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="admin-only cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                  <span>📂 Chọn / Đổi Video</span>
+                  <input id="missionInlineVideoInput" type="file" accept="video/*" class="hidden" />
+                </label>
+                <button id="btnMissionInlineCinema" type="button" class="hidden px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold transition">
+                  ⛶ Phóng to
+                </button>
+              </div>
+            </div>
+            <div id="missionInlineVideoEmpty" class="rounded-2xl border border-dashed border-white/20 bg-slate-900/70 p-6 text-center text-xs text-slate-300">
+              Chưa nạp Video Giao Nhiệm Vụ. Vào <span class="text-amber-300 font-bold">Admin → Quản lý Đường dẫn</span> hoặc chọn file trực tiếp để phát tại đây.
+            </div>
+            <video id="missionInlineVideoEl" controls muted playsinline class="hidden w-full aspect-video max-h-[68vh] rounded-2xl bg-black object-contain border border-white/10"></video>
           </div>
         </div>
       </div>
@@ -4538,6 +4561,19 @@
         vid.classList.remove("hidden");
         if (autoPlay) vid.play().catch(() => {});
       }
+      const inVid = document.getElementById("missionInlineVideoEl");
+      const inEmpty = document.getElementById("missionInlineVideoEmpty");
+      const inName = document.getElementById("missionInlineVideoName");
+      const inCinema = document.getElementById("btnMissionInlineCinema");
+      if (inName) inName.textContent = missionVideoName || "";
+      if (inVid && inEmpty) {
+        inEmpty.classList.add("hidden");
+        inVid.defaultMuted = true;
+        inVid.muted = true;
+        if (inVid.src !== missionVideoObjUrl) inVid.src = missionVideoObjUrl;
+        inVid.classList.remove("hidden");
+      }
+      if (inCinema) inCinema.classList.remove("hidden");
     }
 
     function loadMissionVideoFile(file, handle = null) {
@@ -4574,17 +4610,28 @@
       }
     }
 
-    function openMissionStage() {
+    async function openMissionStage() {
+      if (!missionVideoObjUrl && pendingMediaHandles["missionVideo"]) {
+        const res = await resolvePendingMediaHandle("missionVideo");
+        if (res) applyMissionVideoUrl(res.url, res.name, false);
+      }
       const m = document.getElementById("missionStageModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
     }
 
     function closeMissionStage() {
+      const inVid = document.getElementById("missionInlineVideoEl");
+      if (inVid) inVid.pause();
       const m = document.getElementById("missionStageModal");
       m.classList.add("hidden");
       m.classList.remove("flex");
     }
+
+    bindPersistentFilePicker(document.getElementById("missionInlineVideoInput"), "video", (f, handle) => loadMissionVideoFile(f, handle));
+    document.getElementById("btnMissionInlineCinema")?.addEventListener("click", () => {
+      if (missionVideoObjUrl) playLocalGroupStageVideo(missionVideoObjUrl, missionVideoName || "Video Giao Nhiệm Vụ");
+    });
 
     document.getElementById("btnCloseMissionStage").addEventListener("click", closeMissionStage);
     document.getElementById("btnPlayMissionVideo")?.addEventListener("click", playMissionVideo);
