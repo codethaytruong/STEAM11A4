@@ -203,44 +203,40 @@
 
   <!-- TOP NAVIGATION -->
   <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-900/10 shadow-xs">
-    <div class="tv-container max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <button id="btnBrandHome" type="button" class="flex items-center gap-2.5 min-w-0 text-left">
-        <div id="steamBadgeSecret" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 via-teal-700 to-rose-700 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 shadow-md select-none">STEAM</div>
+    <div class="tv-container max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <button id="btnBrandHome" type="button" class="flex items-center gap-2 min-w-0 text-left">
+        <div id="steamBadgeSecret" class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-800 via-teal-700 to-rose-700 text-amber-300 font-black text-[11px] flex items-center justify-center shrink-0 shadow-md select-none">STEAM</div>
         <div class="min-w-0">
           <div class="text-xs sm:text-sm font-black text-slate-900 tracking-tight truncate">TIẾT HỌC STEAM TOÁN 11 · FESTIVAL HOA ĐÀ LẠT XI</div>
-          <div class="text-[11px] font-semibold text-slate-500 truncate">Lớp 11A4 · Trường THPT Phan Chu Trinh — Cư Jút, Lâm Đồng · GV: Vũ Linh Trường</div>
+          <div class="text-[11px] font-semibold text-slate-500 truncate">Lớp 11A4 · THPT Phan Chu Trinh — Cư Jút · GV: Vũ Linh Trường</div>
         </div>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btnNavHome" type="button" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold hover:bg-emerald-100 transition">
-          ← Trang Chủ STEAM
+      <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
+        <button id="btnNavHome" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold hover:bg-emerald-100 transition">
+          ← Trang Chủ
         </button>
-        <a href="https://codethaytruong.github.io/festival-11a4-giamkhao" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition">
-          <span>📝 Cổng Giám Khảo</span>
-        </a>
-        <button id="btnOpenQrModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold shadow-xs transition">
+        <button id="btnOpenQrModal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold shadow-xs transition">
           <span>📱 QR TV</span>
         </button>
         <div class="relative inline-flex items-center gap-1">
-          <button id="btnToggleSong" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 text-xs font-extrabold transition" title="Bật / Tắt bài hát nền">🔊 Nhạc nền</button>
+          <button id="btnToggleSong" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 text-xs font-extrabold transition" title="Bật / Tắt bài hát nền">🔊 Nhạc nền</button>
           <button id="btnRestartSong" type="button" class="hidden px-2 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-black transition" title="Bật lại nhạc nền từ đầu">⏮️</button>
           <button id="btnNextSong" type="button" class="hidden px-2 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-900 text-xs font-black transition" title="Chuyển bài nhạc nền tiếp theo">⏭️</button>
-          <button id="btnBgPlaylistToggle" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold transition" title="Danh sách bài nhạc nền">📋 0 bài</button>
-          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition" title="Thêm bài nhạc nền (.mp3, .wav...)">
-            <span>🎵 + Nhạc nền</span>
+          <button id="btnBgPlaylistToggle" type="button" class="hidden px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold transition" title="Danh sách bài nhạc nền">📋 0 bài</button>
+          <label class="admin-only cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition" title="Thêm bài nhạc nền (.mp3, .wav...)">
+            <span>🎵 + Nhạc</span>
             <input id="headerAddBgSongInput" type="file" accept="audio/*" multiple class="hidden" />
           </label>
           <div id="headerBgPlaylistDropdown" class="hidden absolute right-0 top-full mt-2 w-72 max-h-72 overflow-y-auto rounded-2xl bg-white border-2 border-emerald-300 shadow-2xl p-2.5 z-50 space-y-1.5 text-left"></div>
         </div>
-        <button id="btnShowCurtainAgain" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition" title="Quay lại màn hình chờ Mở Màn">🎭 Mở Màn</button>
-        <button id="btnExitAdmin" type="button" class="admin-only inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-extrabold transition" title="Ẩn toàn bộ nút quản trị">🔒 Ẩn Admin</button>
-        <button id="btnRealFullscreen" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition" title="Bật/tắt toàn màn hình trình duyệt (F11)">
-          <span id="lblRealFullscreen">⛶ Full màn hình</span>
+        <button id="btnShowCurtainAgain" type="button" class="admin-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition" title="Quay lại màn hình chờ Mở Màn">🎭 Mở Màn</button>
+        <button id="btnExitAdmin" type="button" class="admin-only inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 text-xs font-extrabold transition" title="Ẩn toàn bộ nút quản trị">🔒 Ẩn Admin</button>
+        <button id="btnRealFullscreen" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition" title="Bật/tắt toàn màn hình trình duyệt (F11)">
+          <span id="lblRealFullscreen">⛶ Full</span>
         </button>
-        <button id="btnFullTv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
-          <span id="lblFullTv">🖥️ Full viền nhỏ</span>
+        <button id="btnFullTv" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition" title="Thu gọn viền trang để chiếu TV">
+          <span id="lblFullTv">🖥️ Viền nhỏ</span>
         </button>
       </div>
     </div>
@@ -563,11 +559,21 @@
                   ⏮️
                 </button>
               </div>
-              <button id="btnGrpVid2" type="button"
-                 class="hidden col-span-full sm:col-span-3 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-black shadow-xl border border-teal-200/60 transition">
-                <span>🎬 Video 2 Tổ 3 (Phép Quay)</span>
-                <span>▶</span>
-              </button>
+              <div id="wrapGrp4MusicBar" class="hidden col-span-full flex flex-wrap items-center gap-2 pt-0.5">
+                <label class="admin-only cursor-pointer inline-flex items-center gap-1.5 py-2.5 px-4 rounded-2xl bg-violet-500 hover:bg-violet-400 text-white text-xs sm:text-sm font-black shadow-xl border border-violet-200/60 transition">
+                  <span id="lblGrp4MusicPick">🎵 Chèn nhạc Tổ 4 (từ máy)</span>
+                  <input id="grp4MusicInput" type="file" accept="audio/*" class="hidden" />
+                </label>
+                <button id="btnGrp4MusicPlay" type="button"
+                  class="hidden py-2.5 px-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-xl border border-amber-200 transition">
+                  🔊 Phát nhạc Tổ 4
+                </button>
+                <button id="btnGrp4MusicRestart" type="button" title="Bật lại nhạc Tổ 4 từ đầu"
+                  class="hidden py-2.5 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-black shadow-xl border border-white/25 transition">
+                  ⏮️ Từ đầu
+                </button>
+                <span id="grp4MusicTag" class="hidden text-xs font-bold text-violet-200">✓ Đã nạp nhạc</span>
+              </div>
             </div>
             <!-- Admin-only pickers to attach local PC video + audio for this group's Event -->
             <div class="admin-only flex flex-wrap items-center gap-2 pt-1">
@@ -583,13 +589,7 @@
               <button id="btnGrpAudSpeaker" type="button" title="Mở / Tạm dừng âm thanh Tổ" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">🔊</button>
               <button id="btnGrpAudRestart" type="button" title="Bật lại MP3 Tổ từ đầu" class="px-2 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-black shadow transition">⏮️</button>
               <span id="grpAudLoadedTag" class="hidden text-[11px] font-bold text-sky-200">✓ Âm thanh</span>
-              <span id="wrapAttachGrpVid2" class="hidden inline-flex items-center gap-1.5">
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/60 hover:bg-slate-950/80 border border-teal-300/50 text-teal-300 text-xs font-extrabold transition">
-                  <span id="lblAttachGrpVid2">📂 Chèn Video 2 Tổ 3 (từ máy)</span>
-                  <input id="grpVid2Input" type="file" accept="video/*" class="hidden" />
-                </label>
-                <span id="grpVid2LoadedTag" class="hidden text-[11px] font-bold text-teal-200">✓ Video 2</span>
-              </span>
+
             </div>
           </div>
 
@@ -1121,8 +1121,7 @@
             <div class="font-black text-amber-900">🎡 Tổ 3 · Phép Quay</div>
             <div class="flex gap-1"><input id="pmGrpVid2" type="text" placeholder="Video Sự kiện Tổ 3 (D:\STEAM\to3.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid2" class="pm-quick-pick hidden" /></label></div>
             <div class="flex gap-1"><input id="pmGrpAud2" type="text" placeholder="Âm thanh Sự kiện Tổ 3 (nếu có)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="audio/*" data-pm-target="pmGrpAud2" class="pm-quick-pick hidden" /></label><button type="button" data-pm-speaker="pmGrpAud2" title="Mở / Tạm dừng" class="pm-speaker-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center">🔊</button></div>
-            <div class="flex gap-1"><div class="flex gap-1"><input id="pmGrpVid2_2" type="text" placeholder="Video 2 Tổ 3 (D:\STEAM\to3_video2.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpVid2_2" class="pm-quick-pick hidden" /></label></div>
-            <input id="pmGrpMissionVid2" type="text" placeholder="Video Nhiệm Vụ Tổ 3 (D:\STEAM\nv_to3.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpMissionVid2" class="pm-quick-pick hidden" /></label></div>
+            <div class="flex gap-1"><input id="pmGrpMissionVid2" type="text" placeholder="Video Nhiệm Vụ Tổ 3 (D:\STEAM\nv_to3.mp4)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" /><label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs flex items-center">📂<input type="file" accept="video/*" data-pm-target="pmGrpMissionVid2" class="pm-quick-pick hidden" /></label></div>
             <textarea id="pmGrpSlide2" rows="2" placeholder="Tab Hình ảnh / Slide Tổ 3 (mỗi dòng 1 đường dẫn ảnh/PDF/HTML)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
             <textarea id="pmGrpDeploy2" rows="2" placeholder="Mục 1 Triển khai Tổ 3 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
             <textarea id="pmGrpTrial2" rows="2" placeholder="Mục 2 Thử nghiệm Tổ 3 (mỗi dòng 1 đường dẫn ảnh/video)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-[11px]"></textarea>
@@ -1434,7 +1433,7 @@
         <div class="text-xs sm:text-sm font-extrabold text-white truncate">🌸 GIỚI THIỆU FESTIVAL HOA ĐÀ LẠT XI — 12 CHƯƠNG TRÌNH CHÍNH</div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+        <label class="admin-only cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">
           <span>📂 Chèn Video (.mp4)</span>
           <input id="introVideoInput" type="file" accept="video/*" class="hidden" />
         </label>
@@ -2490,16 +2489,18 @@
       if (heroSpk) heroSpk.classList.toggle("hidden", !hasAud);
       const heroRst = document.getElementById("btnGrpHeroRestart");
       if (heroRst) heroRst.classList.toggle("hidden", !hasAud);
-      const isGrp3 = gIdx === 2;
-      const btnVid2 = document.getElementById("btnGrpVid2");
-      const wrapVid2 = document.getElementById("wrapAttachGrpVid2");
-      const tagVid2 = document.getElementById("grpVid2LoadedTag");
-      const lblVid2 = document.getElementById("lblAttachGrpVid2");
-      const hasVid2 = Boolean(groupEventVideos2[gIdx] || pendingMediaHandles[`groupEventVideo2_${gIdx}`]);
-      if (btnVid2) btnVid2.classList.toggle("hidden", !isGrp3);
-      if (wrapVid2) wrapVid2.classList.toggle("hidden", !isGrp3);
-      if (tagVid2) tagVid2.classList.toggle("hidden", !hasVid2);
-      if (lblVid2) lblVid2.textContent = hasVid2 ? "📂 Đổi Video 2 Tổ 3" : "📂 Chèn Video 2 Tổ 3 (từ máy)";
+      const isGrp4 = gIdx === 3;
+      const isAdmin = document.body.classList.contains("admin-mode");
+      const grp4Bar = document.getElementById("wrapGrp4MusicBar");
+      const grp4Play = document.getElementById("btnGrp4MusicPlay");
+      const grp4Restart = document.getElementById("btnGrp4MusicRestart");
+      const grp4Tag = document.getElementById("grp4MusicTag");
+      const grp4Lbl = document.getElementById("lblGrp4MusicPick");
+      if (grp4Bar) grp4Bar.classList.toggle("hidden", !(isGrp4 && (hasAud || isAdmin)));
+      if (grp4Play) grp4Play.classList.toggle("hidden", !(isGrp4 && hasAud));
+      if (grp4Restart) grp4Restart.classList.toggle("hidden", !(isGrp4 && hasAud));
+      if (grp4Tag) grp4Tag.classList.toggle("hidden", !(isGrp4 && hasAud));
+      if (grp4Lbl) grp4Lbl.textContent = hasAud ? "🎵 Đổi nhạc Tổ 4" : "🎵 Chèn nhạc Tổ 4 (từ máy)";
     }
 
     async function playGroupEventMedia(gIdx) {
@@ -2624,33 +2625,24 @@
     bindPersistentFilePicker(document.getElementById("grpTrialVidInput"), "video", (f, handle) => addGroupStageFile("groupTrial", activeGroupId, f, handle, "video"));
     bindPersistentFilePicker(document.getElementById("grpTrialImgInput"), "image", (f, handle) => addGroupStageFile("groupTrial", activeGroupId, f, handle, "image"));
 
-    document.getElementById("btnGrpVid2")?.addEventListener("click", async () => {
-      const gIdx = activeGroupId;
-      if (!groupEventVideos2[gIdx] && pendingMediaHandles[`groupEventVideo2_${gIdx}`]) {
-        const res = await resolvePendingMediaHandle(`groupEventVideo2_${gIdx}`);
-        if (res) groupEventVideos2[gIdx] = res.url;
+    bindPersistentFilePicker(document.getElementById("grp4MusicInput"), "audio", (f, handle) => {
+      if (groupEventAudios[3]) {
+        try { URL.revokeObjectURL(groupEventAudios[3]); } catch (ex) {}
       }
-      const url = groupEventVideos2[gIdx];
-      if (!url) {
-        if (document.body.classList.contains("admin-mode")) {
-          document.getElementById("grpVid2Input").click();
-        } else {
-          showToast("Chưa chèn Video 2 cho Tổ 3 — bật Admin (5 lần chữ STEAM) để nạp từ máy!");
-        }
-        return;
-      }
-      playLocalGroupStageVideo(url, "Video 2 Tổ 3 (Phép Quay)");
+      groupEventAudios[3] = URL.createObjectURL(f);
+      saveLocalMediaSlot("groupEventAudio_3", f, handle);
+      const tag = document.getElementById("grp4MusicTag");
+      if (tag) tag.textContent = `✓ ${f.name}`;
+      updateGroupVidTag(activeGroupId);
+      showToast(`🎵 Đã chèn & lưu nhớ nhạc Tổ 4: ${f.name}`);
     });
 
-    bindPersistentFilePicker(document.getElementById("grpVid2Input"), "video", (f, handle) => {
-      const gIdx = activeGroupId;
-      if (groupEventVideos2[gIdx]) {
-        try { URL.revokeObjectURL(groupEventVideos2[gIdx]); } catch (ex) {}
-      }
-      groupEventVideos2[gIdx] = URL.createObjectURL(f);
-      saveLocalMediaSlot(`groupEventVideo2_${gIdx}`, f, handle);
-      updateGroupVidTag(gIdx);
-      showToast(`🎬 Đã nạp & lưu nhớ Video 2 cho Tổ ${gIdx + 1}!`);
+    document.getElementById("btnGrp4MusicPlay")?.addEventListener("click", () => {
+      document.getElementById("btnGrpAudSpeaker")?.click();
+    });
+
+    document.getElementById("btnGrp4MusicRestart")?.addEventListener("click", () => {
+      restartGroupMp3();
     });
 
     bindPersistentFilePicker(document.getElementById("grpEventAudInput"), "audio", (f, handle) => {
@@ -4365,7 +4357,7 @@
       document.getElementById("pmMissionVideo").value = cfg.missionVideo || "";
       for (let i = 0; i < 4; i++) {
         document.getElementById(`pmGrpVid${i}`).value = cfg.groupEventVideo[i] || "";
-        if (i === 2 && document.getElementById("pmGrpVid2_2")) document.getElementById("pmGrpVid2_2").value = (cfg.groupEventVideo2 && cfg.groupEventVideo2[2]) || "";
+        
         document.getElementById(`pmGrpAud${i}`).value = cfg.groupEventAudio[i] || "";
         document.getElementById(`pmGrpMissionVid${i}`).value = cfg.groupMissionVideo[i] || "";
         document.getElementById(`pmGrpSlide${i}`).value = (cfg.groupSlide[i] || []).join("\n");
@@ -4391,7 +4383,7 @@
       STEAM11A4_SAVED_PATHS.missionVideo = document.getElementById("pmMissionVideo").value.trim();
       for (let i = 0; i < 4; i++) {
         STEAM11A4_SAVED_PATHS.groupEventVideo[i] = document.getElementById(`pmGrpVid${i}`).value.trim();
-        if (i === 2 && document.getElementById("pmGrpVid2_2")) STEAM11A4_SAVED_PATHS.groupEventVideo2[2] = document.getElementById("pmGrpVid2_2").value.trim();
+        
         STEAM11A4_SAVED_PATHS.groupEventAudio[i] = document.getElementById(`pmGrpAud${i}`).value.trim();
         STEAM11A4_SAVED_PATHS.groupMissionVideo[i] = document.getElementById(`pmGrpMissionVid${i}`).value.trim();
         STEAM11A4_SAVED_PATHS.groupSlide[i] = document.getElementById(`pmGrpSlide${i}`).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -4440,7 +4432,7 @@
           if (targetId === `pmGrpVid${g}`) saveLocalMediaSlot(`groupEventVideo_${g}`, f, null);
           if (targetId === `pmGrpAud${g}`) saveLocalMediaSlot(`groupEventAudio_${g}`, f, null);
           if (targetId === `pmGrpMissionVid${g}`) saveLocalMediaSlot(`groupMissionVideo_${g}`, f, null);
-          if (targetId === "pmGrpVid2_2" && g === 2) saveLocalMediaSlot("groupEventVideo2_2", f, null);
+          
         }
         e.target.value = "";
       });
@@ -5215,7 +5207,7 @@
     function updateRealFullscreenLabels() {
       const active = isRealFullscreen();
       const lblTop = document.getElementById("lblRealFullscreen");
-      if (lblTop) lblTop.textContent = active ? "⛶ Thoát Full" : "⛶ Full màn hình";
+      if (lblTop) lblTop.textContent = active ? "⛶ Thoát" : "⛶ Full";
       const lblCin = document.getElementById("lblCinemaRealFs");
       if (lblCin) lblCin.textContent = active ? "⛶ Thoát Full" : "⛶ Full màn hình";
     }
@@ -5255,7 +5247,7 @@
     document.getElementById("btnFullTv").addEventListener("click", () => {
       const entering = !document.body.classList.contains("tv-mode");
       document.body.classList.toggle("tv-mode", entering);
-      document.getElementById("lblFullTv").textContent = entering ? "Thu gọn" : "🖥️ Full viền nhỏ";
+      document.getElementById("lblFullTv").textContent = entering ? "Thu gọn" : "🖥️ Viền nhỏ";
       const curBtn = document.getElementById("btnCurtainFullTv");
       if (curBtn) curBtn.textContent = entering ? "Thu gọn" : "🖥️ Full viền nhỏ";
     });
